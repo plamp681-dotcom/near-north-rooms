@@ -36,7 +36,7 @@ async function networkFirst(req, cacheName) {
 
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(SHELL);
-  const hit = await cache.match(req, { ignoreSearch: true });
+  const hit = await cache.match(req);              // exact URL, so ?v= bumps always fetch fresh
   const fresh = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
   return hit || fresh;
 }
