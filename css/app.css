@@ -603,7 +603,7 @@ a { color: var(--blue); }
 .field { display: grid; gap: 6px; margin: 14px 0; }
 .field > span, .field legend { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); padding: 0; }
 .field em { font-style: normal; color: var(--red); }
-.field input[type=text], .field input[type=url], .field input[type=tel], .field input[type=email], .field input[type=time], .field textarea, .field select {
+.field input[type=text], .field input[type=url], .field input[type=tel], .field input[type=email], .field input[type=password], .field input[type=time], .field input[type=number], .field textarea, .field select {
   width: 100%; height: 42px; padding: 0 12px;
   background: var(--ink-2); border: 1px solid var(--line-2); border-radius: var(--r); outline: 0;
   color-scheme: dark light;
