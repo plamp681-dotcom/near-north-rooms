@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Near North Rooms</title>
+  <meta name="description" content="Find a meeting in Chicago's Near North, River North, Lincoln Park, West Town and the Loop — now, tonight, or any day this week.">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/star.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Intro: the star spins in, the stripes draw across, then the map. -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <svg class="intro__star" viewBox="-50 -50 100 100"><use href="#star"/></svg>
+    <div class="intro__word">
+      <span>Near</span><span>North</span><span>Rooms</span>
+    </div>
+    <div class="intro__stripes"><i></i><i></i></div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Six-pointed Chicago flag star -->
+      <polygon id="star" points="0,-46 11.5,-19.9 39.8,-23 23,0 39.8,23 11.5,19.9 0,46 -11.5,19.9 -39.8,23 -23,0 -39.8,-23 -11.5,-19.9"/>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- ── Station sign ─────────────────────────────── -->
+    <header class="sign">
+      <div class="sign__row">
+        <a class="brand" href="./" aria-label="Near North Rooms home">
+          <svg class="brand__star" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#star"/></svg>
+          <span class="brand__word">Near North <b>Rooms</b></span>
+        </a>
+        <div class="sign__clock" id="clock" aria-live="off"></div>
+        <a class="btn-help" id="helpline" href="tel:+13123461475" aria-label="Call the 24-hour AA helpline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+          <span>24-hr help</span>
+        </a>
+        <button class="btn-icon" id="menuBtn" aria-label="Open menu" aria-controls="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+        </button>
+      </div>
+      <div class="stripes" aria-hidden="true"><i></i><i></i></div>
+      <div class="sky" id="sky" aria-hidden="true"></div>
+    </header>
+
+    <!-- ── When bar ─────────────────────────────────── -->
+    <nav class="when" aria-label="When">
+      <div class="when__scroll" id="whenChips" role="radiogroup" aria-label="Time window"></div>
+      <button class="btn-filter" id="filterBtn" aria-controls="filters" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <span>Filters</span><b class="badge" id="filterCount" hidden>0</b>
+      </button>
+    </nav>
+
+    <div class="demo-banner" id="demoBanner" hidden>
+      <b>DEMO DATA</b> These meetings are made up for testing. Real meetings are coming soon.
+    </div>
+
+    <main class="stage">
+      <div id="map" class="map" role="application" aria-label="Map of meetings"></div>
+
+      <div class="map-hud">
+        <div class="hud-count" id="hudCount" aria-live="polite"></div>
+        <button class="btn-round" id="locateBtn" aria-label="Show me where I am">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5" fill="none"/></svg>
+        </button>
+        <button class="btn-round" id="fitBtn" aria-label="Show the whole area">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+
+      <button class="fab" id="addBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add a meeting</span>
+      </button>
+
+      <!-- Pin-drop mode for adding a meeting -->
+      <div class="pinmode" id="pinMode" hidden>
+        <div class="pinmode__cross" aria-hidden="true">
+          <svg viewBox="-50 -50 100 100"><use href="#star"/></svg>
+        </div>
+        <div class="pinmode__bar">
+          <p><b>Move the map</b> so the star sits on the meeting's front door.</p>
+          <div class="pinmode__btns">
+            <button class="btn ghost" id="pinCancel">Cancel</button>
+            <button class="btn ghost" id="pinOnline">Online only</button>
+            <button class="btn red" id="pinConfirm">Here it is</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Arrival board / list / details (bottom sheet) ── -->
+      <section class="sheet" id="sheet" data-state="peek" aria-label="Meetings">
+        <button class="sheet__grip" id="sheetGrip" aria-label="Expand list"><i></i></button>
+        <div class="sheet__view" id="boardView">
+          <div class="board__head">
+            <h2 class="board__title"><span class="live-dot" aria-hidden="true"></span><span id="boardTitle">Next up</span></h2>
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="search" type="search" placeholder="Search name, place, notes" autocomplete="off" aria-label="Search meetings">
+            </label>
+          </div>
+          <ol class="board" id="board" aria-live="polite"></ol>
+          <div class="board__empty" id="boardEmpty" hidden>
+            <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#star"/></svg>
+            <p class="board__empty-title">No meetings match.</p>
+            <p>Try a wider time window, or clear a filter.</p>
+            <p class="board__empty-cta">Know one we're missing?</p>
+            <button class="btn red" data-action="add">Add a meeting</button>
+          </div>
+          <div class="board__foot" id="boardFoot">
+            <p>Know a meeting that isn't here? A lot of rooms aren't on any list yet.</p>
+            <button class="btn ghost" data-action="add">Add a meeting</button>
+          </div>
+        </div>
+        <div class="sheet__view" id="detailView" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ── Filters ───────────────────────────────────── -->
+  <aside class="panel" id="filters" aria-label="Filters" hidden>
+    <div class="panel__head">
+      <h2>Filters</h2>
+      <button class="btn-text" id="filterReset">Reset</button>
+      <button class="btn-icon" data-close aria-label="Close filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="panel__body" id="filterBody"></div>
+    <div class="panel__foot">
+      <button class="btn red wide" data-close id="filterApply">Show meetings</button>
+    </div>
+  </aside>
+
+  <!-- ── Menu / extras ─────────────────────────────── -->
+  <aside class="panel panel--menu" id="menu" aria-label="Menu" hidden>
+    <div class="panel__head">
+      <h2>Near North Rooms</h2>
+      <button class="btn-icon" data-close aria-label="Close menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="panel__body" id="menuBody"></div>
+  </aside>
+
+  <!-- ── Add-a-meeting form ────────────────────────── -->
+  <aside class="panel panel--form" id="suggest" aria-label="Add a meeting" hidden>
+    <div class="panel__head">
+      <h2>Add a meeting</h2>
+      <button class="btn-icon" data-close aria-label="Close form">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="panel__body" id="suggestBody"></div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

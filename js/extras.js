@@ -1,0 +1,129 @@
+// Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
+import { CONFIG, LINKS } from "./config.js";
+import { esc, toast } from "./ui.js";
+
+// Common fellowship slogans (short, widely used phrases).
+const THOUGHTS = [
+  "One day at a time.", "Easy does it.", "First things first.", "Live and let live.",
+  "Keep it simple.", "This too shall pass.", "Progress, not perfection.", "Keep coming back.",
+  "Just for today.", "You are not alone.", "Do the next right thing.", "Stick with the winners.",
+  "Meeting makers make it.", "Think the drink through.", "Act as if.", "Let go.",
+  "HALT: don't get too hungry, angry, lonely or tired.", "Show up. Sit down. Listen.",
+  "Nothing is so bad that a drink won't make it worse.", "Attitude of gratitude.",
+  "Principles before personalities.", "Pass it on.",
+];
+
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+
+function dayOfYear(d = new Date()) {
+  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+}
+
+function soberParts(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const start = new Date(y, m - 1, d);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (start > today) return null;
+  const totalDays = Math.round((today - start) / 864e5);
+  let yrs = today.getFullYear() - y, mos = today.getMonth() - (m - 1), days = today.getDate() - d;
+  if (days < 0) { mos -= 1; days += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+  if (mos < 0) { yrs -= 1; mos += 12; }
+  // Next milestone
+  const marks = [[1, "24 hours"], [30, "30 days"], [60, "60 days"], [90, "90 days"]];
+  let next = marks.find(([n]) => n > totalDays);
+  if (!next) {
+    const add = (months) => { const t = new Date(start); t.setMonth(t.getMonth() + months); return Math.round((t - start) / 864e5); };
+    const later = [[add(6), "6 months"], [add(9), "9 months"]];
+    for (let k = 1; k <= 60; k++) later.push([add(12 * k), k === 1 ? "1 year" : `${k} years`]);
+    next = later.find(([n]) => n > totalDays);
+  }
+  return { yrs, mos, days, totalDays, next: next && { label: next[1], inDays: next[0] - totalDays } };
+}
+
+function soberHTML() {
+  const iso = localStorage.getItem("nnr.sober");
+  const p = iso && soberParts(iso);
+  if (!p) return `
+    <p>Keep your date here. It stays on this phone only.</p>
+    <div class="field"><span>My sobriety date</span><input type="date" id="soberDate" max="${new Date().toISOString().slice(0, 10)}" style="height:42px;padding:0 12px;background:var(--ink-2);border:1px solid var(--line-2);border-radius:var(--r);color-scheme:dark light"></div>`;
+  return `
+    <div class="sober">
+      <div class="sober__cell"><b>${p.yrs}</b><span>Years</span></div>
+      <div class="sober__cell"><b>${p.mos}</b><span>Months</span></div>
+      <div class="sober__cell"><b>${p.days}</b><span>Days</span></div>
+    </div>
+    <div class="sober__days"><b>${p.totalDays.toLocaleString()}</b> days${p.next ? ` · ${esc(p.next.label)} in ${p.next.inDays} day${p.next.inDays === 1 ? "" : "s"}` : ""}</div>
+    <button class="btn ghost" id="soberClear" style="height:34px;font-size:13px">Change or remove date</button>`;
+}
+
+export function renderMenu(el, S) {
+  const thought = THOUGHTS[dayOfYear() % THOUGHTS.length];
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const updated = S.meta?.updated ? new Date(S.meta.updated).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : null;
+
+  el.innerHTML = `
+    <div class="card card--help">
+      <h3>Need to talk to someone now?</h3>
+      <a class="big" href="tel:${esc(CONFIG.helpline.tel)}">${esc(CONFIG.helpline.display)}</a>
+      <p style="color:#c8d2de;margin:0">${esc(CONFIG.helpline.label)}, answered day and night.</p>
+    </div>
+
+    <div class="card">
+      <h3>Thought for today</h3>
+      <p class="thought">${esc(thought)}</p>
+      <a href="https://www.aa.org/daily-reflection" target="_blank" rel="noopener">Read today's Daily Reflection on aa.org ↗</a>
+    </div>
+
+    <div class="card" id="soberCard">
+      <h3>Sobriety counter</h3>
+      ${soberHTML()}
+    </div>
+
+    ${!standalone ? `<div class="card">
+      <h3>Put it on your home screen</h3>
+      ${deferredInstall ? `<p>Install Near North Rooms like an app. It works offline with the last schedule it loaded.</p><button class="btn blue" id="installBtn">Install</button>`
+        : ios ? `<p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It works offline with the last schedule it loaded.</p>`
+        : `<p>In your browser's menu, choose <b>Install app</b> or <b>Add to Home screen</b>. It works offline with the last schedule it loaded.</p>`}
+    </div>` : ""}
+
+    <div class="card">
+      <h3>Reading</h3>
+      <ul class="linklist">${LINKS.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <h3>Know a meeting we're missing?</h3>
+      <p>Lots of rooms in the neighborhood aren't on any list yet. Add one in about a minute. No account needed.</p>
+      <button class="btn red" data-action="add" data-close>Add a meeting</button>
+    </div>
+
+    <div class="card">
+      <h3>Privacy</h3>
+      <p class="small">No accounts and no tracking of who you are. Your saved meetings and sobriety date stay on this phone and are never sent anywhere. We count visits without cookies or personal data, just to know how many people the app helps.</p>
+      <p class="small">Meeting data: ${S.demo ? "<b>demo data for testing</b>" : `Chicago Area Service Office list${updated ? `, updated ${esc(updated)}` : ""}`}, plus meetings added by the community. Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services or CASO.</p>
+    </div>`;
+
+  el.querySelector("#soberDate")?.addEventListener("change", e => {
+    if (!e.target.value) return;
+    localStorage.setItem("nnr.sober", e.target.value);
+    el.querySelector("#soberCard").innerHTML = `<h3>Sobriety counter</h3>${soberHTML()}`;
+    wireSober(el, S);
+    toast("Saved on this phone only");
+  });
+  wireSober(el, S);
+  el.querySelector("#installBtn")?.addEventListener("click", async () => {
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+    renderMenu(el, S);
+  });
+}
+
+function wireSober(el, S) {
+  el.querySelector("#soberClear")?.addEventListener("click", () => {
+    localStorage.removeItem("nnr.sober");
+    renderMenu(el, S);
+  });
+}

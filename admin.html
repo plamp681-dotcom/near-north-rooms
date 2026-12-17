@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Near North Rooms</title>
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" href="icons/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <polygon id="star" points="0,-46 11.5,-19.9 39.8,-23 23,0 39.8,23 11.5,19.9 0,46 -11.5,19.9 -39.8,23 -23,0 -39.8,-23 -11.5,-19.9"/>
+  </defs></svg>
+  <header class="sign">
+    <div class="sign__row">
+      <a class="brand" href="./"><svg class="brand__star" viewBox="-50 -50 100 100"><use href="#star"/></svg><span class="brand__word">Near North <b>Rooms</b></span></a>
+      <span class="admin-tag">Admin</span>
+      <button class="btn ghost admin-out" id="signOut" hidden>Sign out</button>
+    </div>
+    <div class="stripes" aria-hidden="true"><i></i><i></i></div>
+  </header>
+  <main class="admin-main" id="main"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

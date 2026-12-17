@@ -1,0 +1,66 @@
+// Offline support: the app shell, the last meeting list, and map tiles you've already seen.
+const VERSION = "nnr-v1";
+const SHELL = `${VERSION}-shell`, DATA = `${VERSION}-data`, TILES = `${VERSION}-tiles`;
+const MAX_TILES = 800;
+
+const SHELL_FILES = [
+  "./", "index.html", "css/app.css", "manifest.webmanifest",
+  "js/app.js", "js/config.js", "js/data.js", "js/time.js", "js/types.js", "js/ui.js",
+  "js/extras.js", "js/suggest.js", "js/calendar.js",
+  "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
+  "icons/star.svg", "icons/icon-192.png", "icons/icon-512.png",
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+async function networkFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (res.ok) cache.put(req, res.clone());
+    return res;
+  } catch {
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    throw new Error("offline");
+  }
+}
+
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(SHELL);
+  const hit = await cache.match(req, { ignoreSearch: true });
+  const fresh = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
+  return hit || fresh;
+}
+
+async function tile(req) {
+  const cache = await caches.open(TILES);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === "opaque") {
+    cache.put(req, res.clone());
+    cache.keys().then(keys => { if (keys.length > MAX_TILES) keys.slice(0, keys.length - MAX_TILES).forEach(k => cache.delete(k)); });
+  }
+  return res;
+}
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.hostname === "tile.openstreetmap.org") return e.respondWith(tile(req));
+  if (url.pathname.endsWith("/rest/v1/community_meetings")) return e.respondWith(networkFirst(req, DATA));
+  if (url.origin !== location.origin) return;
+  if (url.pathname.includes("/data/")) return e.respondWith(networkFirst(req, DATA));
+  if (req.mode === "navigate") return e.respondWith(networkFirst(req, SHELL).catch(() => caches.match("index.html")));
+  e.respondWith(staleWhileRevalidate(req));
+});
