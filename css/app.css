@@ -1447,3 +1447,14 @@ html.calm .brand__word::after { animation: none; display: none; }
 @keyframes lakeBreathe { 0%, 100% { fill-opacity: .06; } 50% { fill-opacity: .2; } }
 .wave { opacity: .45; }
 html.calm .sparkle { animation: none; opacity: 0; }
+
+/* ── Extra daytime shimmer on the skyline ──────────────────────────────── */
+.glass-sweep { animation-duration: 6s; }
+.glass-sweep--2 { animation-duration: 8.5s; animation-delay: -3s; }
+.glass-sweep--3 { animation-duration: 11s; animation-delay: -7s; }
+[data-daypart="day"] .skyline .win { animation-name: glintMore; }
+@keyframes glintMore { 0%, 72%, 100% { opacity: .15; } 80% { opacity: 1; } 86% { opacity: .5; } }
+.skyline .flare { fill: #fffbe8; opacity: 0; transform-box: fill-box; transform-origin: center; animation: flare var(--t) ease-in-out var(--dl) infinite; }
+@keyframes flare { 0%, 75%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 84% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+[data-daypart="night"] .skyline .flare, [data-daypart="dusk"] .skyline .flare { display: none; }
+html.calm .skyline .flare { display: none; }

@@ -2,7 +2,7 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
-import { chicagoNow } from "./time.js?v=33";
+import { chicagoNow } from "./time.js?v=34";
 
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
@@ -91,7 +91,15 @@ export function makeSkyline({ cls = "skyline", maxWindows = 220 } = {}) {
   html += `<defs><clipPath id="${gid}c">${shapes.map(b => `<path d="${b.d}"/>`).join("")}</clipPath>
     <linearGradient id="${gid}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <g clip-path="url(#${gid}c)"><rect class="glass-sweep" x="-180" y="0" width="160" height="${H}" fill="url(#${gid}s)"/>
-    <rect class="glass-sweep glass-sweep--2" x="-180" y="0" width="90" height="${H}" fill="url(#${gid}s)"/></g>`;
+    <rect class="glass-sweep glass-sweep--2" x="-180" y="0" width="90" height="${H}" fill="url(#${gid}s)"/>
+    <rect class="glass-sweep glass-sweep--3" x="-180" y="0" width="120" height="${H}" fill="url(#${gid}s)"/></g>`;
+  // Sun flares: four-point glints flashing off rooftops and antennas.
+  const tops = shapes.filter(b => b.lm).map(b => [b.x + b.w / 2, G - b.h + 2]);
+  for (let i = 0; i < 18; i++) {
+    const [x, y] = i < tops.length ? tops[i] : [r() * W, G - 10 - r() * 30];
+    const sz = 3 + r() * 4;
+    html += `<path class="flare" d="M${x} ${y - sz}L${x + sz * .22} ${y}L${x} ${y + sz}L${x - sz * .22} ${y}Z M${x - sz} ${y}L${x} ${y + sz * .22}L${x + sz} ${y}L${x} ${y - sz * .22}Z" style="--t:${(2.5 + r() * 4).toFixed(2)}s;--dl:-${(r() * 6).toFixed(2)}s"/>`;
+  }
   const hancock = shapes.find(b => b.hancock);
   if (hancock) html += `<path class="bldg-x" d="M436 22L460 40M460 22L436 40M437 40L461 58M461 40L437 58M438 58L462 76M462 58L438 76"/>`;
   let wins = [];
