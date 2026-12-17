@@ -5,7 +5,7 @@ import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
 } from "./time.js";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine } from "./types.js";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML } from "./types.js";
 import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
@@ -288,7 +288,7 @@ function renderBoard(tick = false) {
 
   const inPerson = new Set(list.filter(m => m.placeKey).map(m => m.placeKey)).size;
   const online = list.filter(m => m.attendance === "online").length;
-  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"} · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}`;
+  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}</span>`;
 }
 
 function refresh({ tick = false } = {}) {
@@ -450,6 +450,16 @@ function openFilters() { renderFilters(); openPanel("filters", $("#filterBtn"));
 $("#filterBtn").addEventListener("click", openFilters);
 $("#filterApply").addEventListener("click", () => { showBoard(); if (!isDesktop()) setSheet("half"); });
 
+// Color key
+$("#keyBtn").addEventListener("click", e => {
+  const lg = $("#legend"), open = lg.hidden;
+  if (open) lg.innerHTML = legendHTML();
+  lg.hidden = !open;
+  e.currentTarget.setAttribute("aria-expanded", open);
+  e.currentTarget.textContent = open ? "Close key" : "Key";
+  if (open && !isDesktop() && sheet.dataset.state === "peek") setSheet("half");
+});
+
 // Search
 let qTimer;
 $("#search").addEventListener("input", e => {
@@ -464,23 +474,20 @@ function setSheet(state) { sheet.dataset.state = state; $("#sheetGrip").setAttri
 (() => {
   const grip = $("#sheetGrip");
   let y0 = null, t0 = 0, base = 0, dy = 0;
-  const offsetOf = st => {
-    const h = sheet.getBoundingClientRect().height;
-    return st === "full" ? 0 : st === "half" ? h * 0.45 : h - parseFloat(getComputedStyle(sheet).getPropertyValue("--peek") || 230);
-  };
   grip.addEventListener("pointerdown", e => {
     if (isDesktop()) return;
-    y0 = e.clientY; t0 = performance.now(); dy = 0; base = offsetOf(sheet.dataset.state);
+    y0 = e.clientY; t0 = performance.now(); dy = 0; base = sheet.getBoundingClientRect().height;
     sheet.classList.add("dragging"); grip.setPointerCapture(e.pointerId);
   });
   grip.addEventListener("pointermove", e => {
     if (y0 == null) return;
     dy = e.clientY - y0;
-    sheet.style.transform = `translateY(${Math.max(0, base + dy)}px)`;
+    const max = sheet.parentElement.getBoundingClientRect().height - 8;
+    sheet.style.height = `${Math.min(max, Math.max(120, base - dy))}px`;
   });
   const end = () => {
     if (y0 == null) return;
-    sheet.classList.remove("dragging"); sheet.style.transform = "";
+    sheet.classList.remove("dragging"); sheet.style.height = "";
     const v = dy / Math.max(1, performance.now() - t0);
     const order = ["full", "half", "peek"];
     let idx = order.indexOf(sheet.dataset.state);

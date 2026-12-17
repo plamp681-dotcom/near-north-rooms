@@ -1,6 +1,7 @@
 // Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
 import { CONFIG, LINKS } from "./config.js";
 import { esc, toast } from "./ui.js";
+import { legendHTML } from "./types.js";
 
 // Common fellowship slogans (short, widely used phrases).
 const THOUGHTS = [
@@ -87,6 +88,8 @@ export function renderMenu(el, S) {
         : ios ? `<p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It works offline with the last schedule it loaded.</p>`
         : `<p>In your browser's menu, choose <b>Install app</b> or <b>Add to Home screen</b>. It works offline with the last schedule it loaded.</p>`}
     </div>` : ""}
+
+    <div class="card legend legend--card">${legendHTML()}</div>
 
     <div class="card">
       <h3>Reading</h3>

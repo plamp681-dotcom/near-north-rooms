@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=3">
+  <link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -105,11 +105,13 @@
         <div class="sheet__view" id="boardView">
           <div class="board__head">
             <h2 class="board__title"><span class="live-dot" aria-hidden="true"></span><span id="boardTitle">Next up</span></h2>
+            <button class="btn-key" id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button>
             <label class="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
               <input id="search" type="search" placeholder="Search name, place, notes" autocomplete="off" aria-label="Search meetings">
             </label>
           </div>
+          <div class="legend" id="legend" hidden></div>
           <ol class="board" id="board" aria-live="polite"></ol>
           <div class="board__empty" id="boardEmpty" hidden>
             <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#star"/></svg>
@@ -169,6 +171,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
