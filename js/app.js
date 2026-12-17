@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=48";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=48";
+import { CONFIG } from "./config.js?v=49";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=49";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=48";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=48";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=48";
-import { renderMenu } from "./extras.js?v=48";
-import { openSuggest } from "./suggest.js?v=48";
-import { addToCalendarLinks } from "./calendar.js?v=48";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=48";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=48";
-import { openSuggestEvent } from "./suggest-event.js?v=48";
-import { startWeather } from "./weather.js?v=48";
-import { startQuotes } from "./quotes.js?v=48";
-import { addBasemap } from "./basemap.js?v=48";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=48";
+} from "./time.js?v=49";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=49";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=49";
+import { renderMenu } from "./extras.js?v=49";
+import { openSuggest } from "./suggest.js?v=49";
+import { addToCalendarLinks } from "./calendar.js?v=49";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=49";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=49";
+import { openSuggestEvent } from "./suggest-event.js?v=49";
+import { startWeather } from "./weather.js?v=49";
+import { startQuotes } from "./quotes.js?v=49";
+import { addBasemap } from "./basemap.js?v=49";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=49";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -157,7 +157,7 @@ function initMap() {
   // (Mostly never seen: the map is locked to the area. It only shows under the phone list's slack.)
   L.polygon([world, area], { stroke: false, fillOpacity: .62, className: "outside-mask", interactive: false,
     renderer: L.svg({ padding: 2 }) }).addTo(map);
-  L.polygon(area, { color: "#d9b36c", weight: 1.5, opacity: .6, fill: false, className: "area-edge", interactive: false }).addTo(map);
+  // (No drawn boundary line: the dashed box read as clutter. The dimmed outside already shows the edge.)
 
   addLakeWaves(map, L, a.east);
   addLakeSparkles(map, L, a.east);      // (traffic is drawn on the real roads in basemap.js)

@@ -1,8 +1,8 @@
 // Admin: approve or reject suggestions, and manage published community meetings.
-import { CONFIG } from "./config.js?v=48";
-import { esc, toast } from "./ui.js?v=48";
-import { DAY_SHORT, DAY_NAMES, fmtTime } from "./time.js?v=48";
-import { LABEL } from "./types.js?v=48";
+import { CONFIG } from "./config.js?v=49";
+import { esc, toast } from "./ui.js?v=49";
+import { DAY_SHORT, DAY_NAMES, fmtTime } from "./time.js?v=49";
+import { LABEL } from "./types.js?v=49";
 
 const main = document.getElementById("main");
 const KEY = "nnr.admin.session";
