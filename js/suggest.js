@@ -39,7 +39,7 @@ export function openSuggest({ latlng, online, correction, place } = {}) {
     reverseGeocode(D.lat, D.lng);
   }
   D.openedAt = D.openedAt || Date.now();
-  document.querySelector("#suggest .panel__head h2").textContent = D.kind === "correction" ? "Suggest a fix" : "Add a meeting";
+  document.querySelector("#suggest .panel__head h2").textContent = D.kind === "correction" ? "Suggest a fix" : "Tell us about a meeting";
   render();
   openPanel("suggest");
 }
@@ -71,7 +71,7 @@ function render() {
   body().innerHTML = `
     ${D.kind === "correction"
       ? `<p class="form-intro">Fix anything that's wrong with <b>${esc(D.refName)}</b>. A volunteer checks every change before it goes live.</p>`
-      : `<p class="form-intro">Lots of meetings in the neighborhood aren't on any list yet. Add one here. Only the starred fields are needed, and a volunteer checks it before it goes on the map.</p>`}
+      : `<p class="form-intro">Know of a meeting that's not on the list? Tell us about it and it gets listed on the map for everyone. Only the starred fields are needed, and a volunteer checks it before it goes live. (This doesn't add anything to your own schedule. To save a meeting for yourself, tap the ★ on it.)</p>`}
     ${live ? "" : `<p class="card small" style="margin:12px 0">Submissions open soon. You can fill this in, but it can't be sent yet.</p>`}
     <div class="steps" aria-hidden="true"><i class="on"></i><i id="st2"></i><i id="st3"></i></div>
     <form id="sForm" novalidate>
@@ -223,7 +223,7 @@ function done() {
     <p>${D.kind === "correction" ? "Your fix is in the queue." : "Your meeting is in the queue."} A volunteer will check it and it'll show up on the map, usually within a day or two.</p>
     <p class="small">It also helps to tell the Chicago Area Service Office about it, so it reaches their list too: <a href="https://www.chicagoaa.org/" target="_blank" rel="noopener">chicagoaa.org ↗</a></p>
     <button class="btn ghost" data-close>Back to the map</button>
-    <button class="btn red" id="sAnother" style="margin-left:6px">Add another</button>
+    <button class="btn red" id="sAnother" style="margin-left:6px">Tell us about another</button>
   </div>`;
   document.getElementById("sAnother").addEventListener("click", () => { D = blank(); closePanel(true); window.dispatchEvent(new CustomEvent("nnr:pin", { detail: null })); });
   toast("Sent. Thank you!");

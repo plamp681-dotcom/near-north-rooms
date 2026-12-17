@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=14">
+  <link rel="stylesheet" href="css/app.css?v=15">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -79,9 +79,9 @@
         </button>
       </div>
 
-      <button class="fab" id="addBtn" aria-label="Add a meeting that isn't on the map">
+      <button class="fab" id="addBtn" aria-label="Know of a meeting not on the list? Tell us">
         <span class="beacon-light" aria-hidden="true"><i></i></span>
-        <span>Add a meeting</span>
+        <span>Meeting not on the list?</span>
       </button>
 
       <!-- Pin-drop mode for adding a meeting -->
@@ -119,8 +119,8 @@
           <!-- Ask, clearly, for missing meetings -->
           <button class="missing" data-action="add" id="missingBar">
             <span class="beacon-light" aria-hidden="true"><i></i></span>
-            <span class="missing__text"><b id="missingAsk">Know a meeting that isn't here?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
-            <span class="missing__cta">Add it
+            <span class="missing__text"><b id="missingAsk">Know of a meeting not on the list?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
+            <span class="missing__cta">Tell us
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <div class="legend" id="legend" hidden></div>
@@ -129,8 +129,8 @@
             <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#star"/></svg>
             <p class="board__empty-title">No meetings match.</p>
             <p>Try a wider time window, or clear a filter.</p>
-            <p class="board__empty-cta">Know one we're missing?</p>
-            <button class="btn red" data-action="add">Add a meeting</button>
+            <p class="board__empty-cta">Know of a meeting not on the list?</p>
+            <button class="btn red" data-action="add">Tell us about it</button>
           </div>
         </div>
         <div class="sheet__view" id="detailView" hidden></div>
@@ -165,9 +165,9 @@
   </aside>
 
   <!-- ── Add-a-meeting form ────────────────────────── -->
-  <aside class="panel panel--form" id="suggest" aria-label="Add a meeting" hidden>
+  <aside class="panel panel--form" id="suggest" aria-label="Tell us about a meeting" hidden>
     <div class="panel__head">
-      <h2>Add a meeting</h2>
+      <h2>Tell us about a meeting</h2>
       <button class="btn-icon" data-close aria-label="Close form">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
@@ -179,6 +179,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=14"></script>
+  <script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

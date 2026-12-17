@@ -97,9 +97,9 @@ export function renderMenu(el, S) {
     </div>
 
     <div class="card">
-      <h3>Know a meeting we're missing?</h3>
-      <p>Lots of rooms in the neighborhood aren't on any list yet. Add one in about a minute. No account needed.</p>
-      <button class="btn red" data-action="add" data-close>Add a meeting</button>
+      <h3>Know of a meeting not on the list?</h3>
+      <p>Lots of rooms in the neighborhood aren't on any list yet. Tell us about one in about a minute — no account needed — and a volunteer adds it to the map for everyone.</p>
+      <button class="btn red" data-action="add" data-close>Tell us about it</button>
     </div>
 
     <div class="card">

@@ -21,7 +21,7 @@ export function openSuggestEvent({ kind = "event", latlng, online } = {}) {
     if (D.auto) { if (D.address === D.auto.address) D.address = ""; if (D.location === D.auto.location) D.location = ""; }
     reverseGeocode(D.lat, D.lng);
   }
-  document.querySelector("#suggest .panel__head h2").textContent = kind === "service" ? "Add a service opportunity" : "Add an event";
+  document.querySelector("#suggest .panel__head h2").textContent = kind === "service" ? "Tell us about a service need" : "Tell us about an event";
   render();
   openPanel("suggest");
 }
@@ -48,8 +48,8 @@ function render() {
   const needsPlace = D.attendance !== "online";
   body().innerHTML = `
     <p class="form-intro">${svc
-      ? "Know a group that needs a coffee maker, a greeter, H&I speakers or phone volunteers? Add it here. A volunteer checks it before it goes live."
-      : "Dances, picnics, potlucks, speaker jams, anniversary nights… Add it here. A volunteer checks it before it goes on the map."}</p>
+      ? "Know a group that needs a coffee maker, a greeter, H&I speakers or phone volunteers? Tell us here and it gets listed for everyone. A volunteer checks it before it goes live."
+      : "Dances, picnics, potlucks, speaker jams, anniversary nights… Tell us here and it gets listed for everyone. A volunteer checks it before it goes on the map."}</p>
     <div class="seg" style="margin-top:12px">
       <button type="button" data-kind="event" aria-pressed="${!svc}">Event</button>
       <button type="button" data-kind="service" aria-pressed="${svc}">Service opportunity</button>
@@ -112,7 +112,7 @@ function wire() {
     const b = e.target.closest("[data-kind]"); if (!b) return;
     read(); const keep = { ...D }; D = blank(b.dataset.kind);
     Object.assign(D, { title: keep.title, lat: keep.lat, lng: keep.lng, location: keep.location, address: keep.address, host: keep.host, description: keep.description, email: keep.email, link: keep.link });
-    document.querySelector("#suggest .panel__head h2").textContent = D.kind === "service" ? "Add a service opportunity" : "Add an event";
+    document.querySelector("#suggest .panel__head h2").textContent = D.kind === "service" ? "Tell us about a service need" : "Tell us about an event";
     render();
   });
   const f = document.getElementById("eForm");

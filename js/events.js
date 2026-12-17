@@ -8,8 +8,8 @@ export const SERVICE_CATEGORIES = ["Coffee & setup", "Greeter", "Literature", "S
 
 export const SECTIONS = {
   meetings: { title: "Meetings", short: "Meetings" },
-  events: { title: "Fellowship & Events", short: "Events", ask: "Know of an event that isn't here?", sub: "Dances, picnics, potlucks, speaker jams…", noun: "event" },
-  service: { title: "Service Opportunities", short: "Service", ask: "Know a way to be of service?", sub: "Coffee, greeting, H&I, phone shifts…", noun: "service opportunity" },
+  events: { title: "Fellowship & Events", short: "Events", ask: "Know of an event not on the list?", sub: "Dances, picnics, potlucks, speaker jams…", noun: "event" },
+  service: { title: "Service Opportunities", short: "Service", ask: "Know of a service need not on the list?", sub: "Coffee, greeting, H&I, phone shifts…", noun: "service opportunity" },
 };
 
 // ── Loading ──────────────────────────────────────────────────────────────

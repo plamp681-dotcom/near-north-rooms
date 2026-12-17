@@ -321,7 +321,7 @@ function renderEventsBoard() {
   empty.hidden = items.length > 0;
   empty.querySelector(".board__empty-title").textContent = S.section === "service" ? "No service opportunities listed yet." : "No upcoming events listed yet.";
   empty.querySelector(".board__empty-title + p").textContent = "This is brand new, so the list is just getting started.";
-  empty.querySelector(".board__empty-cta").textContent = `Know of one? Add it.`;
+  empty.querySelector(".board__empty-cta").textContent = `Know of one not on the list? Tell us.`;
   const mapped = items.filter(e => e.lat != null && e.attendance !== "online").length;
   $("#hudCount").innerHTML = `<b>${items.length}</b> ${S.section === "service" ? "opening" : "event"}${items.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${mapped}</b> on the map</span>`;
 }
@@ -330,9 +330,9 @@ function setSection(sec) {
   $("#app").dataset.section = sec;
   document.querySelectorAll(".sections [data-section]").forEach(b => b.setAttribute("aria-selected", b.dataset.section === sec));
   const s = SECTIONS[sec];
-  $("#missingAsk").textContent = s.ask || "Know a meeting that isn't here?";
+  $("#missingAsk").textContent = s.ask || "Know of a meeting not on the list?";
   $("#missingSub").textContent = s.sub || "Lots of rooms aren't on any list yet.";
-  $("#addBtn span:last-child").textContent = sec === "meetings" ? "Add a meeting" : sec === "events" ? "Add an event" : "Add service";
+  $("#addBtn span:last-child").textContent = sec === "meetings" ? "Meeting not on the list?" : sec === "events" ? "Event not on the list?" : "Know a service need?";
   $("#search").placeholder = sec === "meetings" ? "Search name, place, notes" : "Search title, group, place";
   showBoard(); refresh();
 }
