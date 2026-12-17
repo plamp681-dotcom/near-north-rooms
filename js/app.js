@@ -13,6 +13,7 @@ import { addToCalendarLinks } from "./calendar.js";
 import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky } from "./scenery.js";
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
+import { startWeather } from "./weather.js";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -807,6 +808,7 @@ async function boot() {
   $(".stripes").append(makeTrain());
   floatingStars($("#boardEmpty"), { count: 14, maxSize: 6, speed: .6 });
 
+  startWeather($("#weather"));
   initMap();
   wireCloseButtons();
   paintClock();

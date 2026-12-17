@@ -1105,3 +1105,31 @@ body { font-family: var(--font); letter-spacing: .005em; }
 /* The map button carries the full question; let it wrap to two lines on narrow phones */
 .fab { height: auto; min-height: 44px; padding-top: 7px; padding-bottom: 5px; max-width: calc(100% - 130px); text-align: left; }
 .fab > span:last-child { white-space: normal; line-height: 1.15; }
+
+/* Weather bug, next to the clock */
+.sign__wx {
+  position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 3px 9px 0 7px; border: 1px solid #3a3020; border-radius: 2px;
+  background: rgba(0,0,0,.82); color: var(--gold);
+  font: 700 13px/1 var(--display); letter-spacing: .08em; white-space: nowrap;
+  animation: rowIn .6s var(--ease) both;
+}
+.sign__wx svg { width: 18px; height: 18px; margin-top: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sign__wx span { color: #f4ead4; }
+.sign__wx[data-kind="clear"] svg { animation: wxSpin 24s linear infinite; }
+@keyframes wxSpin { to { transform: rotate(360deg); } }
+.sign__wx:not([hidden]) + .sign__clock { margin-left: 0; }
+@media (max-width: 560px) {
+  .sign__wx { height: 32px; padding: 3px 8px 0 6px; }
+  .sign__wx + .sign__clock + .btn-help { margin-left: 6px; }
+  .sign__wx:not([hidden]) ~ .btn-help { margin-left: 6px; }
+}
+@media (max-width: 560px) {
+  .brand { gap: 8px; }
+  .brand__star { width: 22px; height: 22px; }
+  .brand__word { font-size: 13.5px; letter-spacing: .07em; }
+  .sign__row { padding-left: 10px; gap: 6px; }
+  .sign__wx { padding: 3px 7px 0 5px; gap: 3px; font-size: 12.5px; }
+  .sign__wx svg { width: 16px; height: 16px; }
+}
+@media (max-width: 360px) { .brand__word { font-size: 12px; letter-spacing: .04em; } }
