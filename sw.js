@@ -1,10 +1,10 @@
 // Offline support: the app shell, the last meeting list, and map tiles you've already seen.
-const VERSION = "nnr-v1";
+const VERSION = "nnr-v3";
 const SHELL = `${VERSION}-shell`, DATA = `${VERSION}-data`, TILES = `${VERSION}-tiles`;
 const MAX_TILES = 800;
 
 const SHELL_FILES = [
-  "./", "index.html", "css/app.css", "manifest.webmanifest",
+  "./", "index.html", "css/app.css?v=3", "manifest.webmanifest",
   "js/app.js", "js/config.js", "js/data.js", "js/time.js", "js/types.js", "js/ui.js",
   "js/extras.js", "js/suggest.js", "js/calendar.js",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
