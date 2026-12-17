@@ -36,35 +36,36 @@ const S = {
 const saveFavs = () => localStorage.setItem("nnr.favs", JSON.stringify([...S.favs]));
 
 // ── Filtering ────────────────────────────────────────────────────────────
-const WHEN = [
-  { id: "now", label: "Now", pulse: true },
-  { id: "next2", label: "Next 2 hrs" },
-  { id: "tonight", label: "Tonight" },
-  { id: "today", label: "Today" },
-  { id: "tomorrow", label: "Tomorrow" },
-  { id: "week", label: "All week" },
-  { id: "date", label: "Pick a date…" },
-];
+// The time row, in order: soon → tonight → today → each of the next 6 days → all week.
+// Day chips are named for the actual day ("Fri", "Sat"…), so there's no date picker to fiddle with.
+function whenChoices() {
+  const out = [
+    { id: "soon", label: "Soon", pulse: true, group: "a" },
+    { id: "tonight", label: "Tonight", group: "a" },
+    { id: "today", label: "Today", group: "b" },
+    { id: "d1", label: "Tomorrow", group: "b" },
+  ];
+  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: DAY_SHORT[(S.now.day + n) % 7], group: "b" });
+  out.push({ id: "week", label: "All week", group: "c" });
+  return out;
+}
+const dayN = id => /^d\d$/.test(id) ? +id.slice(1) : null;
 
 function matchWhen(m, o) {
   const f = S.f, start = toMin(m.time);
   const inRange = () => start >= f.from * 60 && start <= f.to * 60;
   switch (f.when) {
-    case "now": return o.live || o.until <= 30;
-    case "next2": return o.live || o.until <= 120;
+    // Starting in the next 2 hours, or started in the last 10 minutes (still fine to walk in).
+    case "soon": return o.live ? (o.dur - o.endsIn) <= 10 : o.until <= 120;
     case "tonight":
       return (o.daysAhead === 0 && (start >= 17 * 60 || o.live && start >= 15 * 60)) ||
              (o.daysAhead === 1 && start < 3 * 60);
     case "today": return o.daysAhead <= 0 && inRange();
-    case "tomorrow": return o.daysAhead === 1 && inRange();
-    case "date": {
-      if (!f.date) return inRange();
-      const dd = daysUntilDate(S.now, f.date);
-      if (dd < 0) return false;
-      if (dd === 0) return o.daysAhead <= 0 && inRange();
-      return m.day === (S.now.day + dd) % 7 && inRange();
+    case "week": return (f.days.size === 0 || f.days.has(m.day)) && inRange();
+    default: {
+      const n = dayN(f.when);
+      return n != null && o.daysAhead === n && inRange();
     }
-    default: return (f.days.size === 0 || f.days.has(m.day)) && inRange();
   }
 }
 
@@ -277,7 +278,8 @@ const LIMIT = 250;
 function renderBoard(tick = false) {
   const board = $("#board");
   const list = S.results;
-  const titles = { now: "Happening now", next2: "Next 2 hours", tonight: "Tonight", today: "Today", tomorrow: "Tomorrow", week: "This week", date: "On this date" };
+  const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", d1: "Tomorrow", week: "This week" };
+  for (let n = 2; n <= 6; n++) titles[`d${n}`] = DAY_NAMES[(S.now.day + n) % 7];
   $("#boardTitle").textContent = titles[S.f.when] || "Next up";
   $("#boardEmpty").hidden = list.length > 0;
   board.hidden = list.length === 0;
@@ -312,45 +314,25 @@ function refresh({ tick = false } = {}) {
 }
 
 // ── When chips ───────────────────────────────────────────────────────────
-let datePicker;
 function renderWhen() {
   const wrap = $("#whenChips");
-  wrap.innerHTML = WHEN.map(w => {
-    let label = w.label;
-    if (w.id === "date" && S.f.when === "date" && S.f.date) {
-      const dd = daysUntilDate(S.now, S.f.date);
-      const [y, mo, d] = S.f.date.split("-").map(Number);
-      label = `${DAY_SHORT[(S.now.day + dd + 700) % 7]} ${mo}/${d}`;
-    }
-    return `<button class="chip${w.id === "now" ? " chip--now" : ""}" role="radio" aria-checked="${S.f.when === w.id}" data-when="${w.id}">
-      ${w.pulse ? `<span class="pulse" aria-hidden="true"></span>` : ""}${esc(label)}</button>`;
+  let prev = null;
+  wrap.innerHTML = whenChoices().map(w => {
+    const sep = prev && prev !== w.group ? `<span class="when__sep" aria-hidden="true"></span>` : "";
+    prev = w.group;
+    return `${sep}<button class="chip${w.id === "soon" ? " chip--now" : ""}" role="radio" aria-checked="${S.f.when === w.id}" data-when="${w.id}">
+      ${w.pulse ? `<span class="pulse" aria-hidden="true"></span>` : ""}${esc(w.label)}</button>`;
   }).join("");
-  if (!datePicker) {
-    datePicker = document.createElement("input");
-    datePicker.type = "date"; datePicker.className = "hp"; datePicker.tabIndex = -1;
-    datePicker.addEventListener("change", () => {
-      if (!datePicker.value) return;
-      S.f.when = "date"; S.f.date = datePicker.value;
-      renderWhen(); refresh(); showBoard();
-    });
-    document.body.append(datePicker);
-  }
 }
 
 $("#whenChips").addEventListener("click", e => {
   const b = e.target.closest("[data-when]");
   if (!b) return;
-  const id = b.dataset.when;
-  if (id === "date") {
-    datePicker.min = isoDate(dateAhead(S.now, 0));
-    datePicker.value = S.f.date || isoDate(dateAhead(S.now, 1));
-    try { datePicker.showPicker(); } catch { openFilters(); }
-    return;
-  }
-  S.f.when = id;
+  S.f.when = b.dataset.when;
   renderWhen(); refresh(); showBoard();
   // Scroll only the chip row (scrollIntoView could shift the whole page sideways).
-  const row = $("#whenChips"), r = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+  const row = $("#whenChips"), nb = row.querySelector(`[data-when="${S.f.when}"]`);
+  const r = nb.getBoundingClientRect(), rr = row.getBoundingClientRect();
   if (r.left < rr.left || r.right > rr.right) row.scrollBy({ left: r.left - rr.left - 12, behavior: reduceMotion ? "auto" : "smooth" });
 });
 
@@ -362,13 +344,12 @@ function chipSet(name, items, set, withLine) {
 
 function renderFilters() {
   const f = S.f;
-  const whenSeg = WHEN.map(w => `<button class="chip${w.id === "now" ? " chip--now" : ""}" role="radio" aria-checked="${f.when === w.id}" data-fwhen="${w.id}">${w.id === "date" ? "Date" : esc(w.label)}</button>`).join("");
-  const timeDisabled = f.when === "now" || f.when === "next2" || f.when === "tonight";
+  const whenSeg = whenChoices().map(w => `<button class="chip${w.id === "soon" ? " chip--now" : ""}" role="radio" aria-checked="${f.when === w.id}" data-fwhen="${w.id}">${esc(w.label)}</button>`).join("");
+  const timeDisabled = f.when === "soon" || f.when === "tonight";
   $("#filterBody").innerHTML = `
     <section class="fgroup">
       <h3>When</h3>
       <div class="chips" role="radiogroup">${whenSeg}</div>
-      ${f.when === "date" ? `<input class="date-input" type="date" id="fDate" min="${isoDate(dateAhead(S.now, 0))}" value="${f.date || isoDate(dateAhead(S.now, 1))}" aria-label="Date">` : ""}
       ${f.when === "week" ? `<div class="days">${DAY_SHORT.map((d, i) => `<button class="chip" data-day="${i}" aria-pressed="${f.days.has(i)}">${d[0]}${d[1]}</button>`).join("")}</div>` : ""}
     </section>
     <section class="fgroup" ${timeDisabled ? 'style="opacity:.45;pointer-events:none"' : ""}>
@@ -432,7 +413,7 @@ filterBody.addEventListener("click", e => {
   const f = S.f;
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.dataset.fwhen) { f.when = t.dataset.fwhen; if (f.when === "date" && !f.date) f.date = isoDate(dateAhead(S.now, 1)); renderFilters(); renderWhen(); refresh(); return; }
+  if (t.dataset.fwhen) { f.when = t.dataset.fwhen; renderFilters(); renderWhen(); refresh(); return; }
   if (t.dataset.day != null) { const d = +t.dataset.day; f.days.has(d) ? f.days.delete(d) : f.days.add(d); t.setAttribute("aria-pressed", f.days.has(d)); }
   else if (t.dataset.preset) { [f.from, f.to] = t.dataset.preset.split(",").map(Number); $("#fFrom").value = f.from; $("#fTo").value = f.to; paintRange(); }
   else if (t.dataset.open) { f.open = t.dataset.open; t.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === t)); }
@@ -446,7 +427,7 @@ filterBody.addEventListener("input", e => {
     let a = +$("#fFrom").value, b = +$("#fTo").value;
     if (a > b) { if (e.target.id === "fFrom") b = a; else a = b; $("#fFrom").value = a; $("#fTo").value = b; }
     f.from = a; f.to = b; paintRange();
-  } else if (e.target.id === "fDate") { f.date = e.target.value; renderWhen(); }
+  }
   else if (e.target.id === "fFavs") f.favs = e.target.checked;
   else if (e.target.id === "fComm") f.community = e.target.checked;
   else return;
