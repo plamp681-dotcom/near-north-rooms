@@ -1,7 +1,7 @@
 // Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
-import { CONFIG, LINKS } from "./config.js?v=49";
-import { esc, toast } from "./ui.js?v=49";
-import { legendHTML } from "./types.js?v=49";
+import { CONFIG, LINKS } from "./config.js?v=51";
+import { esc, toast } from "./ui.js?v=51";
+import { legendHTML } from "./types.js?v=51";
 
 // Common fellowship slogans (short, widely used phrases).
 const THOUGHTS = [

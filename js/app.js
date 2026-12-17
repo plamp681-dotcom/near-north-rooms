@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=49";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=49";
+import { CONFIG } from "./config.js?v=51";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=51";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=49";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=49";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=49";
-import { renderMenu } from "./extras.js?v=49";
-import { openSuggest } from "./suggest.js?v=49";
-import { addToCalendarLinks } from "./calendar.js?v=49";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=49";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=49";
-import { openSuggestEvent } from "./suggest-event.js?v=49";
-import { startWeather } from "./weather.js?v=49";
-import { startQuotes } from "./quotes.js?v=49";
-import { addBasemap } from "./basemap.js?v=49";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=49";
+} from "./time.js?v=51";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=51";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=51";
+import { renderMenu } from "./extras.js?v=51";
+import { openSuggest } from "./suggest.js?v=51";
+import { addToCalendarLinks } from "./calendar.js?v=51";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=51";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=51";
+import { openSuggestEvent } from "./suggest-event.js?v=51";
+import { startWeather } from "./weather.js?v=51";
+import { startQuotes } from "./quotes.js?v=51";
+import { addBasemap } from "./basemap.js?v=51";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=51";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -139,7 +139,7 @@ function initMap() {
   const bounds = L.latLngBounds([a.south, a.west], [a.north, a.east]);
   map = L.map("map", {
     zoomControl: false, attributionControl: true, minZoom: 12, maxZoom: 19,
-    maxBoundsViscosity: 1, zoomSnap: 0.25, tap: true,
+    maxBoundsViscosity: 1, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 120, tap: true,
   });
   map.setView(bounds.getCenter(), 14);
   window.nnrMap = map;   // handy for debugging in the console
@@ -150,14 +150,8 @@ function initMap() {
   });
   addBasemap(map, L).then(ok => { if (!ok) tiles.addTo(map); });
 
-  // Dim everything outside the service area.
-  const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
-  const area = [[a.south, a.west], [a.south, a.east], [a.north, a.east], [a.north, a.west]];
-  // Everything outside the service area is blanked out, so the map is only the neighborhood.
-  // (Mostly never seen: the map is locked to the area. It only shows under the phone list's slack.)
-  L.polygon([world, area], { stroke: false, fillOpacity: .62, className: "outside-mask", interactive: false,
-    renderer: L.svg({ padding: 2 }) }).addTo(map);
-  // (No drawn boundary line: the dashed box read as clutter. The dimmed outside already shows the edge.)
+  // No box, line or dimming around the service area: the map is framed so the area fills the
+  // panel, and anything just past the edges is simply more city, not a marked-off zone.
 
   addLakeWaves(map, L, a.east);
   addLakeSparkles(map, L, a.east);      // (traffic is drawn on the real roads in basemap.js)
@@ -241,9 +235,10 @@ function frameArea(fit = true) {
   map.invalidateSize();
   map.setMaxBounds(null);
   map.setMinZoom(10);
-  const covered = isDesktop() ? 0 : map.getSize().y * PEEK_FRACTION;          // the phone list covers the bottom
-  const opts = { paddingTopLeft: [10, 64], paddingBottomRight: [10, covered + 10], animate: false };
-  const z = map.getBoundsZoom(area, false, L.point(20, 74 + covered));
+  const covered = isDesktop() || $("#app").classList.contains("mapfull") ? 0 : map.getSize().y * PEEK_FRACTION;          // the phone list covers the bottom
+  // Exact (fractional) zoom with almost no padding, so the area meets the panel's edges.
+  const opts = { paddingTopLeft: [0, 0], paddingBottomRight: [0, covered], animate: false };
+  const z = map.getBoundsZoom(area, false, L.point(0, covered));
   if (fit) map.fitBounds(area, opts);
   const center = fit ? map.getCenter() : map.getCenter();
   // The frame = what's visible at the fitted zoom (the area plus the margins around it).
@@ -818,7 +813,18 @@ $("#locateBtn").addEventListener("click", () => {
   }, () => { btn.classList.remove("on"); toast("Couldn't get your location. That's okay, the map still works."); },
   { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 });
-$("#fitBtn").addEventListener("click", fitArea);
+let userMoved = false;   // set once the person drags or zooms the map themselves
+// Full-screen map: hides the list so the map takes the whole window; press again (or Esc) to go back.
+function setMapFull(on) {
+  const app = $("#app"), btn = $("#fitBtn");
+  app.classList.toggle("mapfull", on);
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.setAttribute("aria-label", on ? "Exit full-screen map" : "Full-screen map");
+  btn.title = btn.getAttribute("aria-label");
+  setTimeout(() => { userMoved = false; frameArea(true); }, 50);
+}
+$("#fitBtn").addEventListener("click", () => setMapFull(!$("#app").classList.contains("mapfull")));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#app").classList.contains("mapfull")) setMapFull(false); });
 
 // ── Add a meeting: pin mode ──────────────────────────────────────────────
 let addType = "meeting";
@@ -946,7 +952,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { paintClock(); refresh({ tick: true }); } });
   // Refit whenever the map's box changes size (layout settling, rotating a phone, resizing a window),
   // unless the person has already moved the map themselves.
-  let userMoved = false;
+  userMoved = false;
   map.on("dragstart", () => { userMoved = true; });
   map.getContainer().addEventListener("wheel", () => { userMoved = true; }, { passive: true });
   map.getContainer().addEventListener("touchstart", e => { if (e.touches.length > 1) userMoved = true; }, { passive: true });

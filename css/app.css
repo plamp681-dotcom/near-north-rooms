@@ -1724,3 +1724,14 @@ html.calm .onair i { opacity: 1; }
   .onair { width: 20px; padding: 0; justify-content: center; }
   .onair b { display: none; }
 }
+
+/* ── Full-screen map (the corner-brackets button) ─────────────────── */
+#fitBtn .fs-out { display: none; }
+.app.mapfull #fitBtn .fs-in { display: none; }
+.app.mapfull #fitBtn .fs-out { display: block; }
+.app.mapfull .sheet { display: none; }
+.app.mapfull .fab { left: 12px; }
+@media (min-width: 900px) {
+  .app.mapfull .stage { grid-template-columns: 0 1fr; }
+  .app.mapfull .pinmode { left: 0; }
+}
