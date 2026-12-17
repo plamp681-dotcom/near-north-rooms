@@ -19,7 +19,7 @@
   <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="css/app.css?v=44">
+  <link rel="stylesheet" href="css/app.css?v=46">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -143,12 +143,14 @@
           </div>
           <!-- Ask, clearly, for missing meetings -->
           <div class="missing-row">
+          <button class="glance glance--next" id="glanceNext" hidden></button>
           <button class="missing" data-action="add" id="missingBar">
             <span class="beacon-light" aria-hidden="true"><i></i></span>
             <span class="missing__text"><b id="missingAsk">Know of a meeting not on the list?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
             <span class="missing__cta"><span id="missingCta">Tell us</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
+          <button class="glance glance--soon" id="glanceSoon" hidden></button>
           </div>
           <div class="legend" id="legend" hidden></div>
           <ol class="board" id="board" aria-live="polite"></ol>
@@ -208,6 +210,6 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/maplibre/maplibre-gl.js"></script>
   <script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=44"></script>
+  <script type="module" src="js/app.js?v=46"></script>
 </body>
 </html>

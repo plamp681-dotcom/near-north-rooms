@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=44";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=44";
+import { CONFIG } from "./config.js?v=46";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=46";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=44";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=44";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=44";
-import { renderMenu } from "./extras.js?v=44";
-import { openSuggest } from "./suggest.js?v=44";
-import { addToCalendarLinks } from "./calendar.js?v=44";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=44";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=44";
-import { openSuggestEvent } from "./suggest-event.js?v=44";
-import { startWeather } from "./weather.js?v=44";
-import { startQuotes } from "./quotes.js?v=44";
-import { addBasemap } from "./basemap.js?v=44";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=44";
+} from "./time.js?v=46";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=46";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=46";
+import { renderMenu } from "./extras.js?v=46";
+import { openSuggest } from "./suggest.js?v=46";
+import { addToCalendarLinks } from "./calendar.js?v=46";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=46";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=46";
+import { openSuggestEvent } from "./suggest-event.js?v=46";
+import { startWeather } from "./weather.js?v=46";
+import { startQuotes } from "./quotes.js?v=46";
+import { addBasemap } from "./basemap.js?v=46";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=46";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -399,11 +399,37 @@ function openEvent(id) {
   if (!isDesktop()) setSheet("half");
 }
 
+// Two "at a glance" cards either side of the ask strip (wide screens): next meeting, and what's on right now.
+function fmtIn(min) {
+  if (min < 1) return "starting now";
+  const h = Math.floor(min / 60), m = min % 60;
+  return `in ${h ? `${h} hr ` : ""}${m ? `${m} min` : ""}`.trim();
+}
+function renderGlances() {
+  const next = $("#glanceNext"), soon = $("#glanceSoon");
+  if (S.section !== "meetings") { next.hidden = soon.hidden = true; return; }
+  const upcoming = S.all.filter(m => !m.o?.live).sort((a, b) => a.o.until - b.o.until)[0];
+  const live = S.all.filter(m => m.o?.live).length;
+  const within = S.all.filter(m => !m.o?.live && m.o?.until <= 120).length;
+  next.hidden = !upcoming;
+  if (upcoming) {
+    next.dataset.id = upcoming.id;
+    next.innerHTML = `<span class="glance__k">Next meeting</span><b class="glance__v">${esc(fmtTime(upcoming.time))}</b>
+      <span class="glance__n">${esc(upcoming.name)}</span><span class="glance__s">${esc(fmtIn(upcoming.o.until))}</span>`;
+  }
+  soon.hidden = false;
+  soon.innerHTML = `<span class="glance__k">Right now</span><b class="glance__v">${live}<small> live</small></b>
+    <span class="glance__n">${within} more within 2 hrs</span><span class="glance__s">See what's starting soon ›</span>`;
+}
+$("#glanceNext").addEventListener("click", e => { const id = e.currentTarget.dataset.id; if (id) openMeeting(id); });
+$("#glanceSoon").addEventListener("click", () => { S.f.when = "soon"; renderWhen(); refresh(); showBoard(); });
+
 function refresh({ tick = false } = {}) {
   compute();
   renderBoard(tick);
   renderMarkers();
   $("#boardStats").innerHTML = $("#hudCount").innerHTML;      // same summary, centred over the list
+  renderGlances();
   const n = activeFilterCount();
   const badge = $("#filterCount");
   badge.hidden = n === 0; badge.textContent = n;

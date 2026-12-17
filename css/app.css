@@ -354,7 +354,7 @@ a { color: var(--blue); }
 
 /* Desktop: board becomes a sidebar */
 @media (min-width: 900px) {
-  .stage { display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: minmax(0, 1fr); }   /* list | map, 60/40 */
+  .stage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); }   /* list | map, 50/50 */
   .map { position: relative; grid-column: 2; inset: auto; }
   .sheet {
     position: relative; grid-column: 1; grid-row: 1; height: auto !important; max-height: none; min-height: 0;
@@ -363,7 +363,7 @@ a { color: var(--blue); }
   }
   .sheet__grip { display: none; }
   .map-hud { right: 12px; }
-  .fab { left: calc(60% + 12px); }
+  .fab { left: calc(50% + 12px); }
 }
 
 .board__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 14px 10px; }
@@ -641,7 +641,7 @@ a { color: var(--blue); }
 .pinmode__btns .btn.ghost { color: #fff; border-color: #34465c; }
 .app.pinning .sheet, .app.pinning .fab, .app.pinning .map-hud { display: none; }
 @media (min-width: 900px) {
-  .pinmode { left: 60%; }
+  .pinmode { left: 50%; }
   .pinmode__bar { max-width: 520px; left: 50%; transform: translateX(-50%); }
 }
 
@@ -1235,7 +1235,7 @@ html.calm .planes { display: none; }
 /* ── Time bar split at 50%: day buttons over the list, a rotating quote over the map ── */
 .when__quote { display: none; }
 @media (min-width: 900px) {
-  .when { display: grid; grid-template-columns: minmax(0, 1fr) auto 40%; padding-right: 0; column-gap: 8px; }
+  .when { display: grid; grid-template-columns: minmax(0, 1fr) auto 50%; padding-right: 0; column-gap: 8px; }
   /* chips + Filters fill the left half exactly (the list column) */
   .when__scroll { grid-column: 1; }
   .btn-filter { grid-column: 2; margin-right: 10px; }
@@ -1644,3 +1644,43 @@ html.calm .skyline .beam, html.calm .skyline .crown { animation: none; }
 .skyline .bldg--lm { fill: #0e1830; }
 /* The meeting count is shown centred above the list on wide screens, so don't repeat it over the map */
 @media (min-width: 900px) { .hud-count { display: none; } }
+
+/* ── List header: a size bigger, and "at a glance" cards either side of the ask ── */
+.glance { display: none; }
+@media (min-width: 900px) {
+  .sections button { font-size: 13px; height: 40px; }
+  .board__title { font-size: 15px; }
+  .btn-key { font-size: 13px; height: 32px; padding: 2px 14px 0; }
+  .board__stats { font-size: 13px; }
+  .board__stats b { font-size: 17px; }
+  .board__head .search { height: 40px; width: min(100%, 300px); }
+  .search input { font-size: 15px; }
+  .missing__text b { font-size: 16px; }
+  .missing__text span { font-size: 13.5px; }
+  .missing__cta { font-size: 14px; height: 36px; }
+  .board__cols { font-size: 12px; }
+
+  .missing-row::before, .missing-row::after { display: none; }       /* the cards replace the plain rules */
+  .missing-row { gap: 12px; align-items: stretch; }
+  .glance {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline;
+    flex: 1 1 0; min-width: 0; padding: 9px 14px; text-align: left; cursor: pointer; color: var(--text);
+    background: linear-gradient(135deg, rgba(217, 179, 108, .10), rgba(217, 179, 108, .02));
+    border: 1px solid var(--gold-deep); border-radius: 2px; position: relative; overflow: hidden;
+    transition: border-color .2s, background .2s, transform .15s var(--ease);
+  }
+  .glance[hidden] { display: none; }
+  .glance:hover { border-color: var(--gold); background: linear-gradient(135deg, rgba(217, 179, 108, .18), rgba(217, 179, 108, .05)); }
+  .glance:active { transform: scale(.98); }
+  .glance::before {      /* deco corner fan */
+    content: ""; position: absolute; right: -18px; bottom: -18px; width: 54px; height: 54px; opacity: .35; pointer-events: none;
+    background: repeating-conic-gradient(from 180deg at 100% 100%, var(--gold-deep) 0 2deg, transparent 2deg 12deg);
+  }
+  .glance__k { grid-column: 1 / -1; font: 700 10.5px/1.4 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  .glance__v { font: 600 22px/1.1 var(--font); color: var(--text); white-space: nowrap; }
+  .glance__v small { font-size: 13px; color: var(--red-hi); margin-left: 3px; }
+  .glance__n { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glance__s { grid-column: 2; font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glance--soon .glance__s { color: var(--gold-hi); }
+  .missing-row .missing { flex: 0 0 auto; }
+}
