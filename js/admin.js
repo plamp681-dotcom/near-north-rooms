@@ -34,8 +34,9 @@ async function api(path, { method = "GET", body, prefer } = {}) {
   if (prefer) headers.Prefer = prefer;
   const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 401) { signOut(); throw new Error("Session expired. Sign in again."); }
-  if (!r.ok) throw new Error(await r.text());
-  return r.status === 204 ? null : r.json();
+  const text = await r.text();                     // writes with return=minimal come back empty
+  if (!r.ok) throw new Error(text || `Request failed (${r.status})`);
+  return text ? JSON.parse(text) : null;
 }
 
 // ── Views ───────────────────────────────────────────────────────────────
