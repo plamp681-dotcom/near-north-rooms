@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=59";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=59";
+import { CONFIG } from "./config.js?v=60";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=60";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=59";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=59";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=59";
-import { renderMenu } from "./extras.js?v=59";
-import { openSuggest } from "./suggest.js?v=59";
-import { addToCalendarLinks } from "./calendar.js?v=59";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=59";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=59";
-import { openSuggestEvent } from "./suggest-event.js?v=59";
-import { startWeather } from "./weather.js?v=59";
-import { startQuotes } from "./quotes.js?v=59";
-import { addBasemap } from "./basemap.js?v=59";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=59";
+} from "./time.js?v=60";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=60";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=60";
+import { renderMenu } from "./extras.js?v=60";
+import { openSuggest } from "./suggest.js?v=60";
+import { addToCalendarLinks } from "./calendar.js?v=60";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=60";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=60";
+import { openSuggestEvent } from "./suggest-event.js?v=60";
+import { startWeather } from "./weather.js?v=60";
+import { startQuotes } from "./quotes.js?v=60";
+import { addBasemap } from "./basemap.js?v=60";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=60";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -45,13 +45,12 @@ const S = {
 const saveFavs = () => localStorage.setItem("nnr.favs", JSON.stringify([...S.favs]));
 
 // ── Filtering ────────────────────────────────────────────────────────────
-// The time row, in order: soon → tonight → today → each of the next 6 days → all week.
+// The time row, in order: soon → today → each of the next 6 days → all week.
 // Day chips are named for the actual day ("Fri", "Sat"…), so there's no date picker to fiddle with.
 function whenChoices() {
   const out = [
     { id: "soon", label: "Soon", pulse: true, group: "a" },
     { id: "today", label: "Today", group: "a" },
-    { id: "tonight", label: "Tonight", group: "b" },
     { id: "d1", label: "Tomorrow", group: "b" },
   ];
   for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: (S.whenShort ? DAY_SHORT : DAY_NAMES)[(S.now.day + n) % 7], group: "b" });

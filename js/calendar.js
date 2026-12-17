@@ -1,8 +1,8 @@
 // "Add to calendar": a weekly repeating event, Chicago time.
 // The title is the meeting's own name only (no "AA"), to keep calendars discreet.
-import { CONFIG } from "./config.js?v=59";
-import { toMin, dateAhead } from "./time.js?v=59";
-import { esc } from "./ui.js?v=59";
+import { CONFIG } from "./config.js?v=60";
+import { toMin, dateAhead } from "./time.js?v=60";
+import { esc } from "./ui.js?v=60";
 
 const pad = n => String(n).padStart(2, "0");
 function stamp(now, daysAhead, minutes) {
