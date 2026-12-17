@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=38";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=38";
+import { CONFIG } from "./config.js?v=39";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=39";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=38";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=38";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=38";
-import { renderMenu } from "./extras.js?v=38";
-import { openSuggest } from "./suggest.js?v=38";
-import { addToCalendarLinks } from "./calendar.js?v=38";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=38";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=38";
-import { openSuggestEvent } from "./suggest-event.js?v=38";
-import { startWeather } from "./weather.js?v=38";
-import { startQuotes } from "./quotes.js?v=38";
-import { addBasemap } from "./basemap.js?v=38";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=38";
+} from "./time.js?v=39";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=39";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=39";
+import { renderMenu } from "./extras.js?v=39";
+import { openSuggest } from "./suggest.js?v=39";
+import { addToCalendarLinks } from "./calendar.js?v=39";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=39";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=39";
+import { openSuggestEvent } from "./suggest-event.js?v=39";
+import { startWeather } from "./weather.js?v=39";
+import { startQuotes } from "./quotes.js?v=39";
+import { addBasemap } from "./basemap.js?v=39";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=39";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html

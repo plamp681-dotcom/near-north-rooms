@@ -34,11 +34,15 @@ def inside(poly, x, y):
 
 
 def render(size, maskable=False, rounded=True):
-    """Emblem: three red Chicago stars in a triangle inside a gold double ring, on warm black."""
+    """Emblem: gold double triangle with a red Chicago star at its heart, on warm black."""
     ss = 4
     u = size * (0.72 if maskable else 0.9) / 100      # emblem units (-50..50) -> pixels
     cx = cy = size / 2
-    stars = [star_points(cx + x * u, cy + y * u, 13.5 * u, 6.75 * u) for x, y in [(0, -12.5), (-14.5, 12.5), (14.5, 12.5)]]
+    import math
+    def tri(r, oy=6):
+        return [(cx + r * u * math.cos(math.radians(a)), cy + (oy + r * math.sin(math.radians(a))) * u) for a in (-90, 30, 150)]
+    t_out, t_in, t_mid_o, t_mid_i = tri(48), tri(42.5), tri(40.6), tri(39.4)
+    stars = [star_points(cx, cy + 10 * u, 13.5 * u, 6.75 * u)]
     radius = size * 0.22 if rounded and not maskable else 0
     rows = []
     for py in range(size):
@@ -55,10 +59,9 @@ def render(size, maskable=False, rounded=True):
                         dy = max(radius - y, 0, y - (size - radius))
                         if dx * dx + dy * dy > radius * radius:
                             a = 0
-                    d = (((x - cx) ** 2 + (y - cy) ** 2) ** 0.5) / u
                     col = BG
-                    if 44.5 <= d <= 47.5 or 37.5 <= d <= 38.5:
-                        col = BLUE                       # gold rings
+                    if (inside(t_out, x, y) and not inside(t_in, x, y)) or (inside(t_mid_o, x, y) and not inside(t_mid_i, x, y)):
+                        col = BLUE                       # gold double triangle
                     elif any(inside(st, x, y) for st in stars):
                         col = RED
                     acc[0] += col[0] * a; acc[1] += col[1] * a; acc[2] += col[2] * a; acc[3] += a
