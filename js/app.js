@@ -332,7 +332,7 @@ function setSection(sec) {
   const s = SECTIONS[sec];
   $("#missingAsk").textContent = s.ask || "Know of a meeting not on the list?";
   $("#missingSub").textContent = s.sub || "Lots of rooms aren't on any list yet.";
-  $("#addBtn span:last-child").textContent = sec === "meetings" ? "Meeting not on the list?" : sec === "events" ? "Event not on the list?" : "Know a service need?";
+  $("#addBtn span:last-child").textContent = sec === "meetings" ? "Know of a meeting not on the list?" : sec === "events" ? "Know of an event not on the list?" : "Know of a service need not on the list?";
   $("#search").placeholder = sec === "meetings" ? "Search name, place, notes" : "Search title, group, place";
   showBoard(); refresh();
 }

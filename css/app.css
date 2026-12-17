@@ -1101,3 +1101,7 @@ body { font-family: var(--font); letter-spacing: .005em; }
 .ev-pin--sel { background: var(--gold); }
 .ev-pin--sel svg { fill: #120e07; }
 .ev-pin--service.ev-pin--sel svg { fill: none; stroke: #120e07; }
+
+/* The map button carries the full question; let it wrap to two lines on narrow phones */
+.fab { height: auto; min-height: 44px; padding-top: 7px; padding-bottom: 5px; max-width: calc(100% - 130px); text-align: left; }
+.fab > span:last-child { white-space: normal; line-height: 1.15; }
