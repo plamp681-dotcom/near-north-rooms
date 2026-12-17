@@ -67,7 +67,7 @@ Then sign in at `/admin.html` to approve or reject suggestions.
 
 ## Fonts
 
-Jost and Josefin Sans are stored in `fonts/` (both under the SIL Open Font License), so visitors' browsers never contact a font service.
+Jost, Josefin Sans and Great Vibes are stored in `fonts/` (both under the SIL Open Font License), so visitors' browsers never contact a font service.
 
 ## Privacy
 

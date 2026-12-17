@@ -867,7 +867,7 @@ async function boot() {
   compute();
   if (!S.results.length) { S.f.when = "week"; renderWhen(); }
 
-  const minIntro = seen || reduceMotion ? 0 : 1300;
+  const minIntro = seen || reduceMotion ? 0 : 2900;   // time for the cursive title to write itself out
   const wait = Math.max(0, minIntro - (performance.now() - introStart));
   setTimeout(() => {
     $("#intro").classList.add("done");

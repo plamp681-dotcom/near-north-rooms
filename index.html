@@ -16,16 +16,21 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=27">
+  <link rel="stylesheet" href="css/app.css?v=28">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
   <div class="intro" id="intro" aria-hidden="true">
     <svg class="intro__star" viewBox="-50 -50 100 100"><use href="#star"/></svg>
-    <div class="intro__word">
-      <span>Near</span><span>North</span><span>Rooms</span>
-    </div>
+    <!-- The title writes itself out in gold cursive -->
+    <svg class="intro__script" viewBox="0 0 640 140" role="img" aria-label="Near North Rooms">
+      <defs><mask id="writeMask"><rect class="intro__reveal" x="0" y="0" width="640" height="140" fill="#fff"/></mask></defs>
+      <text class="intro__trace" x="320" y="96" text-anchor="middle">Near North Rooms</text>
+      <text class="intro__ink" x="320" y="96" text-anchor="middle" mask="url(#writeMask)">Near North Rooms</text>
+      <g class="intro__nib"><circle r="9" class="intro__nib-glow"/><circle r="3"/></g>
+    </svg>
     <div class="intro__stripes"><i></i><i></i></div>
   </div>
 
@@ -186,6 +191,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=27"></script>
+  <script type="module" src="js/app.js?v=28"></script>
 </body>
 </html>
