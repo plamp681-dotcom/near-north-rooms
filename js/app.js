@@ -307,7 +307,7 @@ function renderBoard(tick = false) {
   $("#boardEmpty").hidden = list.length > 0;
   board.hidden = list.length === 0;
   const scroll = board.scrollTop;
-  let html = list.length ? `<li class="board__cols" aria-hidden="true"><span></span><span>Meeting</span><span>Where</span><span>Type &amp; format</span><span>Time</span></li>` : "";
+  let html = list.length ? `<li class="board__cols" aria-hidden="true"><span></span><span>Time</span><span>Meeting</span><span>Where</span><span>Type &amp; format</span></li>` : "";
   let lastGroup = null;
   list.slice(0, LIMIT).forEach((m, i) => {
     const g = m.o.live ? "Happening now" : dayLabel(m.o.daysAhead, m.day);

@@ -1344,3 +1344,43 @@ html.calm .intro__reveal { transform: none; } html.calm .intro__nib { display: n
 /* Title scales with the screen so it never runs into the weather badge */
 .brand__word { font-size: clamp(21px, 2.4vw + 10px, 31px); }
 .brand { min-width: 0; }
+
+/* ── Time comes first in every row ─────────────────────────────────────── */
+.row:not(.row--ev) .row__line { order: -2; }
+.row:not(.row--ev) .row__eta { order: -1; align-items: flex-start; text-align: left; }
+.row:not(.row--ev) { grid-template-columns: 6px auto 1fr; }
+@media (min-width: 900px) {
+  .row:not(.row--ev), .board__cols { grid-template-columns: 6px 96px minmax(150px, 1.25fr) minmax(130px, 1fr) minmax(170px, 1.25fr); }
+  .board__cols span:last-child { text-align: left; }
+  .row:not(.row--ev) .row__eta { align-items: flex-start; }
+}
+@media (max-width: 899px) { .row:not(.row--ev) .row__eta { min-width: 64px; } }
+
+/* ── Softer highways: warm the inverted map so motorway pinks become muted copper ── */
+.tiles { filter: invert(1) hue-rotate(195deg) brightness(.9) contrast(.92) saturate(1.15) sepia(.18); }
+
+/* Quotes can be longer now: let them wrap to two lines */
+@media (min-width: 900px) {
+  .when__quote { align-items: center; }
+  .when__quote blockquote { white-space: normal; text-overflow: clip; font-size: 14.5px; line-height: 1.25; max-width: 70%;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+  .when__quote figcaption { white-space: normal; max-width: 110px; line-height: 1.3; }
+}
+@media (min-width: 900px) {
+  .when__quote { flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 0 16px; }
+  .when__quote::before, .when__quote::after { display: none; }
+  .when__quote blockquote { max-width: 100%; font-size: 13.5px; line-height: 1.22; }
+  .when__quote figcaption { max-width: none; order: 2; font-size: 9.5px; }
+}
+@media (min-width: 900px) {
+  :root { --when-h: 60px; }
+  .when__quote blockquote::before, .when__quote blockquote::after { font-size: 1.35em; line-height: 0; vertical-align: -.25em; }
+  .when__quote blockquote { -webkit-line-clamp: 3; font-size: 13px; }
+}
+
+/* Emblem sizes */
+.brand__star { width: 34px; height: 34px; }
+@media (max-width: 560px) { .brand__star { width: 28px; height: 28px; } }
+.intro__star { width: 92px; height: 92px; }
+.brand__star { width: 40px; height: 40px; }
+@media (max-width: 560px) { .brand__star { width: 34px; height: 34px; } }

@@ -18,12 +18,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=28">
+  <link rel="stylesheet" href="css/app.css?v=29">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
   <div class="intro" id="intro" aria-hidden="true">
-    <svg class="intro__star" viewBox="-50 -50 100 100"><use href="#star"/></svg>
+    <svg class="intro__star" viewBox="-50 -50 100 100"><use href="#emblem" x="-50" y="-50" width="100" height="100"/></svg>
     <!-- The title writes itself out in gold cursive -->
     <svg class="intro__script" viewBox="0 0 640 140" role="img" aria-label="Near North Rooms">
       <defs><mask id="writeMask"><rect class="intro__reveal" x="0" y="0" width="640" height="140" fill="#fff"/></mask></defs>
@@ -38,6 +38,8 @@
     <defs>
       <!-- Six-pointed Chicago flag star -->
       <polygon id="star" points="0,-46 11.5,-19.9 39.8,-23 23,0 39.8,23 11.5,19.9 0,46 -11.5,19.9 -39.8,23 -23,0 -39.8,-23 -11.5,-19.9"/>
+      <!-- Emblem: three Chicago stars (unity, service, recovery) in a gold deco ring -->
+      <symbol id="emblem" viewBox="-50 -50 100 100"><circle r="47" fill="#0d0b08"/><circle r="46" fill="none" stroke="#d9b36c" stroke-width="3"/><circle r="38" fill="none" stroke="#d9b36c" stroke-width="1"/><path d="M43.0 0.0L39.5 0.0 M41.5 11.1L38.2 10.2 M37.2 21.5L34.2 19.7 M30.4 30.4L27.9 27.9 M21.5 37.2L19.8 34.2 M11.1 41.5L10.2 38.2 M0.0 43.0L0.0 39.5 M-11.1 41.5L-10.2 38.2 M-21.5 37.2L-19.7 34.2 M-30.4 30.4L-27.9 27.9 M-37.2 21.5L-34.2 19.7 M-41.5 11.1L-38.2 10.2 M-43.0 0.0L-39.5 0.0 M-41.5 -11.1L-38.2 -10.2 M-37.2 -21.5L-34.2 -19.8 M-30.4 -30.4L-27.9 -27.9 M-21.5 -37.2L-19.8 -34.2 M-11.1 -41.5L-10.2 -38.2 M-0.0 -43.0L-0.0 -39.5 M11.1 -41.5L10.2 -38.2 M21.5 -37.2L19.8 -34.2 M30.4 -30.4L27.9 -27.9 M37.2 -21.5L34.2 -19.8 M41.5 -11.1L38.2 -10.2" stroke="#d9b36c" stroke-width="1.2"/><polygon fill="#e0303f" points="0.0,-26.0 3.4,-18.3 11.7,-19.2 6.8,-12.5 11.7,-5.8 3.4,-6.7 0.0,1.0 -3.4,-6.7 -11.7,-5.8 -6.8,-12.5 -11.7,-19.2 -3.4,-18.3"/><polygon fill="#e0303f" points="-14.5,-1.0 -11.1,6.7 -2.8,5.8 -7.8,12.5 -2.8,19.2 -11.1,18.3 -14.5,26.0 -17.9,18.3 -26.2,19.2 -21.2,12.5 -26.2,5.7 -17.9,6.7"/><polygon fill="#e0303f" points="14.5,-1.0 17.9,6.7 26.2,5.8 21.2,12.5 26.2,19.2 17.9,18.3 14.5,26.0 11.1,18.3 2.8,19.2 7.8,12.5 2.8,5.7 11.1,6.7"/></symbol>
     </defs>
   </svg>
 
@@ -46,7 +48,7 @@
     <header class="sign">
       <div class="sign__row">
         <a class="brand" href="./" aria-label="Near North Rooms home">
-          <svg class="brand__star" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#star"/></svg>
+          <svg class="brand__star" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#emblem" x="-50" y="-50" width="100" height="100"/></svg>
           <span class="brand__word">Near North <b>Rooms</b></span>
         </a>
         <div class="sign__wx" id="weather" role="img" hidden></div>
@@ -191,6 +193,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=28"></script>
+  <script type="module" src="js/app.js?v=29"></script>
 </body>
 </html>
