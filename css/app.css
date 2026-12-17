@@ -333,7 +333,7 @@ a { color: var(--blue); }
   position: absolute; z-index: 600; left: 0; right: 0; bottom: 0;
   /* The sheet changes HEIGHT (not position), so its list always ends at the
      bottom of the screen and every meeting can be scrolled to. */
-  height: 230px;               /* "peek" — keep in sync with PEEK in app.js */
+  height: 280px;               /* "peek" — keep in sync with PEEK in app.js */
   max-height: calc(100% - 8px);
   display: flex; flex-direction: column;
   background: var(--panel);
@@ -980,3 +980,44 @@ body { font-family: var(--font); letter-spacing: .005em; }
 }
 
 .wheel-ico { width: 12px; height: 12px; fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── "Know a meeting that isn't here?" — beacon strip + map button ─────── */
+.beacon-light { position: relative; width: 14px; height: 14px; flex: none; display: grid; place-items: center; }
+.beacon-light::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gold-hi);
+  box-shadow: 0 0 8px 2px rgba(241, 208, 143, .8); animation: beaconGlow 2.4s ease-in-out infinite; }
+.beacon-light::after, .beacon-light i { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid var(--gold-hi); animation: beaconRing 2.4s ease-out infinite; }
+.beacon-light i { animation-delay: 1.2s; }
+@keyframes beaconGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.8); } }
+@keyframes beaconRing { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+
+.missing {
+  flex: none; display: flex; align-items: center; gap: 12px; text-align: left;
+  margin: 0 12px 10px; padding: 10px 12px 10px 14px;
+  background: linear-gradient(90deg, rgba(217, 179, 108, .16), rgba(217, 179, 108, .05));
+  border: 1px solid var(--gold-deep); border-left: 3px solid var(--gold); border-radius: 2px;
+  color: var(--text); cursor: pointer; position: relative; overflow: hidden;
+  transition: border-color .2s, background .2s, transform .15s var(--ease);
+}
+.missing::after {   /* a slow sweep of light, like a searchlight passing */
+  content: ""; position: absolute; top: 0; bottom: 0; width: 60px; left: -80px;
+  background: linear-gradient(90deg, transparent, rgba(241, 208, 143, .18), transparent);
+  animation: sweep 6s ease-in-out 1.5s infinite;
+}
+@keyframes sweep { 0% { left: -80px; } 35%, 100% { left: 110%; } }
+.missing:hover { border-color: var(--gold); background: linear-gradient(90deg, rgba(217, 179, 108, .24), rgba(217, 179, 108, .08)); }
+.missing:active { transform: scale(.98); }
+.missing__text { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.missing__text b { font-weight: 600; font-size: 14.5px; }
+.missing__text span { font-size: 12.5px; color: var(--text-2); }
+.missing__cta {
+  flex: none; display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 2px 8px 0 12px;
+  background: var(--gold); color: #120e07; border-radius: 2px;
+  font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase;
+}
+.missing__cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; margin-top: -2px; }
+.fab .beacon-light::before { background: #120e07; box-shadow: none; }
+.fab .beacon-light::after, .fab .beacon-light i { border-color: #120e07; }
+.fab { gap: 10px; padding-left: 14px; }
+@media (max-width: 400px) { .missing__text span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .missing::after { display: none; } }

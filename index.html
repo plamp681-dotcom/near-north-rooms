@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -79,8 +79,8 @@
         </button>
       </div>
 
-      <button class="fab" id="addBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <button class="fab" id="addBtn" aria-label="Add a meeting that isn't on the map">
+        <span class="beacon-light" aria-hidden="true"><i></i></span>
         <span>Add a meeting</span>
       </button>
 
@@ -111,6 +111,13 @@
               <input id="search" type="search" placeholder="Search name, place, notes" autocomplete="off" aria-label="Search meetings">
             </label>
           </div>
+          <!-- Ask, clearly, for missing meetings -->
+          <button class="missing" data-action="add" id="missingBar">
+            <span class="beacon-light" aria-hidden="true"><i></i></span>
+            <span class="missing__text"><b>Know a meeting that isn't here?</b><span>Lots of rooms aren't on any list yet.</span></span>
+            <span class="missing__cta">Add it
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+          </button>
           <div class="legend" id="legend" hidden></div>
           <ol class="board" id="board" aria-live="polite"></ol>
           <div class="board__empty" id="boardEmpty" hidden>
@@ -119,10 +126,6 @@
             <p>Try a wider time window, or clear a filter.</p>
             <p class="board__empty-cta">Know one we're missing?</p>
             <button class="btn red" data-action="add">Add a meeting</button>
-          </div>
-          <div class="board__foot" id="boardFoot">
-            <p>Know a meeting that isn't here? A lot of rooms aren't on any list yet.</p>
-            <button class="btn ghost" data-action="add">Add a meeting</button>
           </div>
         </div>
         <div class="sheet__view" id="detailView" hidden></div>
@@ -171,6 +174,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

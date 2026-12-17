@@ -201,7 +201,7 @@ function renderMarkers() {
   firstMarkers = false;
 }
 
-const PEEK = 230;   // the phone list's resting height (keep in sync with .sheet in app.css)
+const PEEK = 280;   // the phone list's resting height (keep in sync with .sheet in app.css)
 
 /*
  * The map always FILLS the screen with the neighborhood, edge to edge, and can't be
@@ -280,7 +280,6 @@ function renderBoard(tick = false) {
   const titles = { now: "Happening now", next2: "Next 2 hours", tonight: "Tonight", today: "Today", tomorrow: "Tomorrow", week: "This week", date: "On this date" };
   $("#boardTitle").textContent = titles[S.f.when] || "Next up";
   $("#boardEmpty").hidden = list.length > 0;
-  $("#boardFoot").hidden = list.length === 0;
   board.hidden = list.length === 0;
   const scroll = board.scrollTop;
   let html = "", lastGroup = null;
