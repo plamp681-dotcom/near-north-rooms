@@ -1642,3 +1642,5 @@ html.calm .skyline .beam, html.calm .skyline .crown { animation: none; }
 .board__cols { background: #050a15; }
 .skyline .bldg { fill: #0b1324; }
 .skyline .bldg--lm { fill: #0e1830; }
+/* The meeting count is shown centred above the list on wide screens, so don't repeat it over the map */
+@media (min-width: 900px) { .hud-count { display: none; } }

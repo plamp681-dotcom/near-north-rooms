@@ -1,7 +1,7 @@
 // Fellowship & Events and Service Opportunities: loading, list rows, detail view, map pins.
-import { CONFIG, publicHeaders } from "./config.js?v=43";
-import { chicagoNow, dateAhead, isoDate, fmtTime } from "./time.js?v=43";
-import { esc } from "./ui.js?v=43";
+import { CONFIG, publicHeaders } from "./config.js?v=44";
+import { chicagoNow, dateAhead, isoDate, fmtTime } from "./time.js?v=44";
+import { esc } from "./ui.js?v=44";
 
 export const EVENT_CATEGORIES = ["Dance", "Picnic / BBQ", "Potluck", "Speaker jam", "Anniversary / Birthday night", "Holiday gathering", "Retreat / Workshop", "Sports / Outing", "Other"];
 export const SERVICE_CATEGORIES = ["Coffee & setup", "Greeter", "Literature", "Secretary / Treasurer", "H&I (hospitals & institutions)", "Phone line / Answering service", "Intergroup / Central office", "Sponsorship", "Other"];
