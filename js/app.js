@@ -10,7 +10,7 @@ import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods } from "./scenery.js";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js";
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
 import { startWeather } from "./weather.js";
@@ -158,6 +158,8 @@ function initMap() {
 
   addLakeGlow(map, L, a.east);
   addLakeWaves(map, L, a.east);
+  addLakeSparkles(map, L, a.east);
+  if (!reduceMotion) addTraffic(map, L);
   addNeighborhoods(map, L);
   addLandmarks(map, L);
 

@@ -1424,3 +1424,26 @@ html.calm .glass-sweep { display: none; }
 .intro__lines path { stroke: #d9b36c; stroke-width: 1.4; fill: none; stroke-dasharray: 80; stroke-dashoffset: 80; animation: traceIn .9s ease-out 1.8s forwards; }
 .intro__ink { fill: url(#goldMetal); }
 html.calm .brand__word::after { animation: none; display: none; }
+
+/* ── Traffic ───────────────────────────────────────────────────────────── */
+.traffic { fill: none; stroke-linecap: round; stroke-dasharray: 2 46; animation: drive 9s linear infinite; }
+.traffic--head { stroke: #fff2c8; opacity: .85; }
+.traffic--tail { stroke: #ff4a4a; opacity: .75; }
+.traffic.t1 { animation-duration: 11s; stroke-dasharray: 2 38; }
+.traffic.t2 { animation-duration: 7.5s; stroke-dasharray: 2 58; }
+.traffic.t3 { animation-duration: 13s; stroke-dasharray: 2 31; }
+@keyframes drive { to { stroke-dashoffset: -480; } }
+.traffic-off .traffic { display: none; }
+
+/* ── More lake shimmer ─────────────────────────────────────────────────── */
+.sparkle-icon { background: none; border: 0; pointer-events: none; }
+.sparkle {
+  display: block; width: var(--s); height: var(--s); transform: rotate(45deg) scale(.2);
+  background: radial-gradient(circle, #fff 0 25%, rgba(255, 246, 216, .8) 40%, transparent 70%);
+  animation: sparkle var(--t) ease-in-out var(--dl) infinite;
+}
+@keyframes sparkle { 0%, 70%, 100% { opacity: 0; transform: rotate(45deg) scale(.2); } 82% { opacity: 1; transform: rotate(45deg) scale(1.15); } }
+.lake-glow { animation-duration: 6s; }
+@keyframes lakeBreathe { 0%, 100% { fill-opacity: .06; } 50% { fill-opacity: .2; } }
+.wave { opacity: .45; }
+html.calm .sparkle { animation: none; opacity: 0; }

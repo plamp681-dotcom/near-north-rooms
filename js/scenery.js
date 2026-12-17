@@ -385,3 +385,66 @@ export function addNeighborhoods(map, L) {
   const fit = () => { const z = map.getZoom(); map.getContainer().classList.toggle("hoods-off", z >= 16.5); };
   map.on("zoomend", fit); fit();
 }
+
+// ── Traffic: headlights and taillights moving along the main streets ─────
+const TN = 41.9254, TS = 41.8820, TW = -87.6775;   // area edges for the street lines
+const STREETS = [
+  // north–south
+  [[TS, -87.6245], [41.9002, -87.6245]],                       // Michigan Ave
+  [[TS, -87.6278], [41.9045, -87.6278]],                       // State St
+  [[TS, -87.6313], [41.9110, -87.6318], [TN, -87.6400]],        // Clark St
+  [[TS, -87.6326], [41.9105, -87.6326]],                       // LaSalle
+  [[TS, -87.6340], [41.9105, -87.6340]],                       // Wells
+  [[TS, -87.6365], [41.9040, -87.6365]],                       // Orleans
+  [[TS, -87.6477], [TN, -87.6477]],                             // Halsted
+  [[41.8925, -87.6430], [TN, -87.6430]],                       // Larrabee
+  [[TS, -87.6667], [TN, -87.6667]],                             // Ashland
+  [[TS, -87.6765], [TN, -87.6765]],                             // Damen
+  // east–west
+  [[TS, TW], [TS, -87.6245]],                                    // Madison
+  [[41.8846, TW], [41.8846, -87.6200]],                        // Randolph
+  [[41.8892, TW], [41.8892, -87.6200]],                        // Kinzie
+  [[41.8917, TW], [41.8917, -87.6180]],                        // Grand
+  [[41.8927, TW], [41.8927, -87.6140]],                        // Ohio
+  [[41.8966, TW], [41.8966, -87.6215]],                        // Chicago Ave
+  [[41.9036, TW], [41.9036, -87.6260]],                        // Division
+  [[41.9107, TW], [41.9107, -87.6290]],                        // North Ave
+  [[41.9180, TW], [41.9180, -87.6385]],                        // Armitage
+  [[TN, TW], [TN, -87.6340]],                                    // Fullerton
+  [[41.8855, -87.6448], [41.9105, -87.6772]],                 // Milwaukee Ave
+];
+export function addTraffic(map, L) {
+  const group = L.layerGroup();
+  STREETS.forEach((pts, i) => {
+    const ns = Math.abs(pts[0][1] - pts[pts.length - 1][1]) < Math.abs(pts[0][0] - pts[pts.length - 1][0]);
+    const off = ns ? [0, 0.00006] : [0.00005, 0];
+    const fwd = pts.map(([a, b]) => [a + off[0], b + off[1]]);
+    const back = pts.slice().reverse().map(([a, b]) => [a - off[0], b - off[1]]);
+    L.polyline(fwd, { className: `traffic traffic--head t${i % 4}`, weight: 2.6, interactive: false, smoothFactor: 0 }).addTo(group);
+    L.polyline(back, { className: `traffic traffic--tail t${(i + 2) % 4}`, weight: 2.6, interactive: false, smoothFactor: 0 }).addTo(group);
+  });
+  // Lake Shore Drive, just inland of the shore
+  const lsd = SHORE.map(([a, b]) => [a, b - 0.0012]);
+  L.polyline(lsd, { className: "traffic traffic--head t1", weight: 3, interactive: false }).addTo(group);
+  L.polyline(lsd.slice().reverse().map(([a, b]) => [a, b - 0.0001]), { className: "traffic traffic--tail t3", weight: 3, interactive: false }).addTo(group);
+  group.addTo(map);
+  const fit = () => map.getContainer().classList.toggle("traffic-off", map.getZoom() < 13.25);
+  map.on("zoomend", fit); fit();
+}
+
+// ── Lake sparkles: glints of sunlight twinkling on the water ─────────────
+export function addLakeSparkles(map, L, east, count = 70) {
+  const r = rng(4242);
+  for (let i = 0; i < count; i++) {
+    const lat = TS + 0.0008 + r() * (TN - TS - 0.001);
+    const minLng = shoreLng(lat) + 0.0016;
+    if (minLng >= east) continue;
+    if (lat > 41.8895 && lat < 41.8975 && r() < .8) continue;   // fewer over Navy Pier / the water plant
+    const lng = minLng + r() * (east - minLng);
+    const size = 4 + Math.round(r() * 5);
+    L.marker([lat, lng], {
+      icon: L.divIcon({ className: "sparkle-icon", html: `<i class="sparkle" style="--s:${size}px;--t:${(2.2 + r() * 3.5).toFixed(2)}s;--dl:-${(r() * 6).toFixed(2)}s"></i>`, iconSize: [size, size] }),
+      interactive: false, keyboard: false, zIndexOffset: -900,
+    }).addTo(map);
+  }
+}
