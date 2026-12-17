@@ -2,7 +2,7 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
-import { chicagoNow } from "./time.js?v=37";
+import { chicagoNow } from "./time.js?v=38";
 
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
@@ -64,7 +64,7 @@ function windowsFor(b, r) {
   return out;
 }
 
-export function makeSkyline({ cls = "skyline", maxWindows = 220 } = {}) {
+export function makeSkyline({ cls = "skyline", maxWindows = 110 } = {}) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
@@ -242,9 +242,12 @@ export function daypart(min) {
 }
 
 function cloudSprite(w, h, light, shade, r) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  // Padding around the cloud so the soft blur never gets cut off into a square edge.
+  const blur = Math.max(1.5, h / 22), pad = Math.ceil(blur * 3);
+  const c = document.createElement("canvas"); c.width = w + pad * 2; c.height = h + pad * 2;
   const g = c.getContext("2d");
-  g.filter = `blur(${Math.max(1.5, h / 22)}px)`;     // soft, cottony edges
+  g.translate(pad, pad);
+  g.filter = `blur(${blur}px)`;     // soft, cottony edges
   const puffs = 10 + Math.floor(r() * 8);
   for (let k = 0; k < puffs; k++) {
     const px = w * (.15 + .7 * (k / (puffs - 1))) + (r() - .5) * w * .08;
@@ -264,7 +267,7 @@ function mix2(a, b, t) {   // mix two rgb()/hex colours
 }
 
 /** Paints a moving sky into `host` (behind its other children). Returns stop(). */
-export function livingSky(host, { clouds = 7, cloudScale = 1 } = {}) {
+export function livingSky(host, { clouds = 7, cloudScale = 1, minute = null } = {}) {
   const cv = document.createElement("canvas");
   cv.className = "sky-canvas";
   cv.setAttribute("aria-hidden", "true");
@@ -282,7 +285,7 @@ export function livingSky(host, { clouds = 7, cloudScale = 1 } = {}) {
   const draw = t => {
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     const now = chicagoNow();
-    const min = FORCE_MIN != null ? FORCE_MIN : now.min + now.sec / 60;
+    const min = minute != null ? minute : FORCE_MIN != null ? FORCE_MIN : now.min + now.sec / 60;
     if (Math.abs(min - palMin) > 2 || !pal) {          // refresh colours every couple of minutes
       pal = palette(min); palMin = min; sprites = [];
       host.dataset.daypart = daypart(min);
@@ -441,7 +444,7 @@ export function addTraffic(map, L) {
 }
 
 // ── Lake sparkles: glints of sunlight twinkling on the water ─────────────
-export function addLakeSparkles(map, L, east, count = 70) {
+export function addLakeSparkles(map, L, east, count = 45) {
   const r = rng(4242);
   for (let i = 0; i < count; i++) {
     const lat = TS + 0.0008 + r() * (TN - TS - 0.001);
