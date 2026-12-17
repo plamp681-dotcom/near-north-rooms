@@ -333,7 +333,7 @@ a { color: var(--blue); }
   position: absolute; z-index: 600; left: 0; right: 0; bottom: 0;
   /* The sheet changes HEIGHT (not position), so its list always ends at the
      bottom of the screen and every meeting can be scrolled to. */
-  height: 56%;                 /* "peek": the list's resting size (keep in sync with PEEK_FRACTION in app.js) */
+  height: 50%;                 /* "peek": the list's resting size (keep in sync with PEEK_FRACTION in app.js) */
   max-height: calc(100% - 8px);
   display: flex; flex-direction: column;
   background: var(--panel);
@@ -354,7 +354,7 @@ a { color: var(--blue); }
 
 /* Desktop: board becomes a sidebar */
 @media (min-width: 900px) {
-  .stage { display: grid; grid-template-columns: minmax(460px, 40%) 1fr; grid-template-rows: minmax(0, 1fr); }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); }   /* list | map, 50/50 */
   .map { position: relative; grid-column: 2; inset: auto; }
   .sheet {
     position: relative; grid-column: 1; grid-row: 1; height: auto !important; max-height: none; min-height: 0;
@@ -363,7 +363,7 @@ a { color: var(--blue); }
   }
   .sheet__grip { display: none; }
   .map-hud { right: 12px; }
-  .fab { left: calc(max(460px, 40%) + 12px); }
+  .fab { left: calc(50% + 12px); }
 }
 
 .board__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 14px 10px; }
@@ -641,7 +641,7 @@ a { color: var(--blue); }
 .pinmode__btns .btn.ghost { color: #fff; border-color: #34465c; }
 .app.pinning .sheet, .app.pinning .fab, .app.pinning .map-hud { display: none; }
 @media (min-width: 900px) {
-  .pinmode { left: max(460px, 40%); }
+  .pinmode { left: 50%; }
   .pinmode__bar { max-width: 520px; left: 50%; transform: translateX(-50%); }
 }
 

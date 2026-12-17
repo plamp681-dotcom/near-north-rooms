@@ -218,7 +218,7 @@ function renderMarkers() {
   firstMarkers = false;
 }
 
-const PEEK_FRACTION = 0.56;   // the phone list's resting height, as a share of the map (keep in sync with .sheet in app.css)
+const PEEK_FRACTION = 0.50;   // the phone list's resting height, as a share of the map (keep in sync with .sheet in app.css)
 
 /*
  * The map always FILLS the screen with the neighborhood, edge to edge, and can't be
