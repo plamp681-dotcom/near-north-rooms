@@ -700,3 +700,32 @@ fieldset.field legend { margin-bottom: 6px; }
 .lg-txt { justify-self: center; font-style: normal; font-weight: 800; font-size: 13px; white-space: nowrap; }
 
 @media (max-width: 440px) { .hud-count .hud-extra { display: none; } }
+
+/* Door icons for open / closed */
+.door { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.door__knob { fill: currentColor; stroke: none; }
+.tag--open .door__leaf { fill: color-mix(in srgb, currentColor 22%, transparent); }
+.tag .door { margin-right: 4px; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.seg button .door { width: 15px; height: 15px; }
+.type-line { display: inline-flex; align-items: center; gap: 6px; }
+.type-line.tag--open { color: var(--green); }
+.type-line .door { width: 17px; height: 17px; }
+.lg-tag { justify-self: start; }
+.lg-list li:has(.lg-tag) { grid-template-columns: 88px 1fr; }
+
+/* Format icons */
+.ficon { width: 13px; height: 13px; flex: none; fill: none; stroke: var(--lc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-right: 4px; }
+/* L-line colours that are too dark to read on the night background get lifted */
+.ficon[style*="l-brown"] { stroke: #b07a52; }
+.ficon[style*="l-purple"] { stroke: #a77ff0; }
+.ficon--lg { width: 18px; height: 18px; margin: 0 2px 0 4px; }
+.line-tag { padding-left: 4px; }
+.chip .ficon { width: 15px; height: 15px; margin-right: 0; }
+.lg-ico { justify-self: center; display: grid; place-items: center; }
+.lg-ico .ficon { width: 20px; height: 20px; margin: 0; }
+.lg-list--2 { grid-template-columns: 1fr 1fr; }
+.lg-list--2 li { grid-template-columns: 30px 1fr; }
+@media (prefers-color-scheme: light) {
+  .ficon[style*="l-yellow"] { stroke: #b8a200; }
+}

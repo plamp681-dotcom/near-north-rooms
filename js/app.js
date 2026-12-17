@@ -5,7 +5,7 @@ import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
 } from "./time.js";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML } from "./types.js";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js";
 import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
@@ -235,14 +235,14 @@ const etaHTML = (e, flip) =>
 function tagsHTML(m, max = 4) {
   const t = [];
   if (m.o?.live) t.push(`<span class="tag tag--live">Live now</span>`);
-  if (m.types.includes("O")) t.push(`<span class="tag tag--open">Open</span>`);
-  else if (m.types.includes("C")) t.push(`<span class="tag tag--closed">Closed</span>`);
+  if (m.types.includes("O")) t.push(`<span class="tag tag--open" title="Open: anyone welcome">${DOOR.O}Open</span>`);
+  else if (m.types.includes("C")) t.push(`<span class="tag tag--closed" title="Closed: for anyone who wants to stop drinking">${DOOR.C}Closed</span>`);
   if (m.attendance === "online") t.push(`<span class="tag tag--online">Online</span>`);
   if (m.attendance === "hybrid") t.push(`<span class="tag tag--online">Hybrid</span>`);
   if (m.community) t.push(`<span class="tag tag--community">Community-added</span>`);
   for (const code of m.types) {
     if (["O", "C", "ONL", "X"].includes(code) || !LABEL[code]) continue;
-    t.push(`<span class="tag">${esc(LABEL[code])}</span>`);
+    t.push(`<span class="tag">${formatIcon(code)}${esc(LABEL[code])}</span>`);
   }
   if (m.types.includes("X")) t.push(`<span class="tag" title="Wheelchair access">♿</span>`);
   return t.slice(0, max).join("");
@@ -349,7 +349,7 @@ $("#whenChips").addEventListener("click", e => {
 // ── Filters panel ────────────────────────────────────────────────────────
 function chipSet(name, items, set, withLine) {
   return `<div class="chips">${items.map(t =>
-    `<button class="chip" data-set="${name}" data-code="${t.code}" aria-pressed="${set.has(t.code)}">${withLine ? `<i class="lc" style="--lc:${t.line}"></i>` : ""}${esc(t.label)}</button>`).join("")}</div>`;
+    `<button class="chip" data-set="${name}" data-code="${t.code}" aria-pressed="${set.has(t.code)}">${withLine ? (formatIcon(t.code) || `<i class="lc" style="--lc:${t.line}"></i>`) : ""}${esc(t.label)}</button>`).join("")}</div>`;
 }
 
 function renderFilters() {
@@ -388,7 +388,7 @@ function renderFilters() {
     <section class="fgroup">
       <h3>Open or closed</h3>
       <div class="seg">
-        ${[["any", "Any"], ["O", "Open"], ["C", "Closed"]].map(([c, l]) => `<button data-open="${c}" aria-pressed="${f.open === c}">${l}</button>`).join("")}
+        ${[["any", "Any"], ["O", "Open"], ["C", "Closed"]].map(([c, l]) => `<button data-open="${c}" aria-pressed="${f.open === c}">${DOOR[c] || ""}${l}</button>`).join("")}
       </div>
       <p class="small">${esc(OPENNESS_HELP.O)} ${esc(OPENNESS_HELP.C)}</p>
     </section>
@@ -592,8 +592,8 @@ function openMeeting(id, { fromHash = false } = {}) {
       <div class="fact"><dt>When</dt><dd>Every ${DAY_NAMES[m.day]}, ${fmtTime(start)} – ${fmtTime(end)}</dd></div>
       ${m.attendance !== "online" ? `<div class="fact"><dt>Where</dt><dd><b>${esc(m.location)}</b><br>${esc(m.address)}${m.region ? `<br><span class="small">${esc(m.region)}</span>` : ""}${m.locationNotes ? `<br><span class="small">${esc(m.locationNotes)}</span>` : ""}${walk ? `<br><span class="walk">${walk}</span>` : ""}</dd></div>` : ""}
       ${m.attendance !== "in_person" ? `<div class="fact"><dt>${m.attendance === "hybrid" ? "Also online" : "Online"}</dt><dd>${m.conferenceUrl ? `<a href="${esc(safeUrl(m.conferenceUrl))}" target="_blank" rel="noopener">${esc(hostOf(m.conferenceUrl))} link</a>` : "Link not listed"}${m.conferencePhone ? `<br>Phone: ${esc(m.conferencePhone)}` : ""}${m.conferenceNotes ? `<br><span class="small">${esc(m.conferenceNotes)}</span>` : ""}</dd></div>` : ""}
-      ${openness ? `<div class="fact"><dt>Type</dt><dd><b>${LABEL[openness]}</b><br><span class="small">${esc(OPENNESS_HELP[openness])}</span></dd></div>` : ""}
-      ${formats.length ? `<div class="fact"><dt>Format</dt><dd class="tags">${formats.map(c => `<span class="line-tag" style="--lc:${FORMATS.find(f => f.code === c).line}"><i></i>${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
+      ${openness ? `<div class="fact"><dt>Type</dt><dd><b class="type-line ${openness === "O" ? "tag--open" : "tag--closed"}">${DOOR[openness]}${LABEL[openness]}</b><br><span class="small">${esc(OPENNESS_HELP[openness])}</span></dd></div>` : ""}
+      ${formats.length ? `<div class="fact"><dt>Format</dt><dd class="tags">${formats.map(c => `<span class="line-tag" style="--lc:${FORMATS.find(f => f.code === c).line}">${formatIcon(c, "ficon ficon--lg")}${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
       ${groups.length ? `<div class="fact"><dt>Group</dt><dd class="tags">${groups.map(c => `<span class="tag">${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
       ${langs.length ? `<div class="fact"><dt>Language</dt><dd>${langs.map(c => esc(LABEL[c])).join(", ")}</dd></div>` : ""}
       ${access.length ? `<div class="fact"><dt>Access</dt><dd>${access.map(c => esc(LABEL[c])).join(", ")}</dd></div>` : ""}
