@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=60";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=60";
+import { CONFIG } from "./config.js?v=62";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=62";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=60";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=60";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=60";
-import { renderMenu } from "./extras.js?v=60";
-import { openSuggest } from "./suggest.js?v=60";
-import { addToCalendarLinks } from "./calendar.js?v=60";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=60";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=60";
-import { openSuggestEvent } from "./suggest-event.js?v=60";
-import { startWeather } from "./weather.js?v=60";
-import { startQuotes } from "./quotes.js?v=60";
-import { addBasemap } from "./basemap.js?v=60";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=60";
+} from "./time.js?v=62";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=62";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=62";
+import { renderMenu } from "./extras.js?v=62";
+import { openSuggest } from "./suggest.js?v=62";
+import { addToCalendarLinks } from "./calendar.js?v=62";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=62";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=62";
+import { openSuggestEvent } from "./suggest-event.js?v=62";
+import { startWeather } from "./weather.js?v=62";
+import { startQuotes } from "./quotes.js?v=62";
+import { addBasemap } from "./basemap.js?v=62";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=62";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -51,9 +51,8 @@ function whenChoices() {
   const out = [
     { id: "soon", label: "Soon", pulse: true, group: "a" },
     { id: "today", label: "Today", group: "a" },
-    { id: "d1", label: "Tomorrow", group: "b" },
   ];
-  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: (S.whenShort ? DAY_SHORT : DAY_NAMES)[(S.now.day + n) % 7], group: "b" });
+  for (let n = 1; n <= 6; n++) out.push({ id: `d${n}`, label: (S.whenShort ? DAY_SHORT : DAY_NAMES)[(S.now.day + n) % 7], group: "b" });
   out.push({ id: "week", label: "All week", group: "c" });
   return out;
 }
@@ -311,8 +310,8 @@ function renderBoard(tick = false) {
   if (S.section === "sponsors") return renderSponsorsBoard();
   if (S.section !== "meetings") return renderEventsBoard();
   const list = S.results;
-  const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", d1: "Tomorrow", week: "This week" };
-  for (let n = 2; n <= 6; n++) titles[`d${n}`] = DAY_NAMES[(S.now.day + n) % 7];
+  const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", week: "This week" };
+  for (let n = 1; n <= 6; n++) titles[`d${n}`] = DAY_NAMES[(S.now.day + n) % 7];
   $("#boardTitle").textContent = titles[S.f.when] || "Next up";
   $("#boardEmpty").hidden = list.length > 0;
   board.hidden = list.length === 0;
@@ -464,7 +463,7 @@ function drawWhen() {
   const wrap = $("#whenChips");
   let prev = null;
   wrap.innerHTML = whenChoices().map(w => {
-    const brk = w.id === "d2" && wrap.classList.contains("wrap") ? `<span class="when__break" aria-hidden="true"></span>` : "";
+    const brk = w.id === "d3" && wrap.classList.contains("wrap") ? `<span class="when__break" aria-hidden="true"></span>` : "";
     const sep = brk || (prev && prev !== w.group ? `<span class="when__sep" aria-hidden="true"></span>` : "");
     prev = w.group;
     return `${sep}<button class="chip${w.id === "soon" ? " chip--now" : ""}" role="radio" aria-checked="${S.f.when === w.id}" data-when="${w.id}">
