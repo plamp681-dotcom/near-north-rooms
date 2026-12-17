@@ -52,7 +52,7 @@ function whenChoices() {
     { id: "today", label: "Today", group: "b" },
     { id: "d1", label: "Tomorrow", group: "b" },
   ];
-  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: DAY_SHORT[(S.now.day + n) % 7], group: "b" });
+  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: DAY_NAMES[(S.now.day + n) % 7], group: "b" });
   out.push({ id: "week", label: "All week", group: "c" });
   return out;
 }
