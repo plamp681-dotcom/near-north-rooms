@@ -1744,3 +1744,20 @@ html.calm .onair i { opacity: 1; }
 .show-online:hover, .show-online:focus-visible { background: rgba(65, 182, 230, .14); outline: none; }
 .fhint { margin: -2px 0 8px; font-size: 13px; color: var(--muted, #a9b0c2); }
 .fhint b { color: var(--blue); font-weight: 600; }
+
+/* Time buttons: a little tighter on desktop so the whole row fits beside the quote */
+@media (min-width: 900px) {
+  #whenChips { gap: 4px; }
+  #whenChips .chip { padding-left: 8px; padding-right: 8px; letter-spacing: .03em; }
+  #whenChips .when__sep { margin: 0 3px; }
+}
+@media (min-width: 900px) {
+  #whenChips.wrap { flex-wrap: wrap; row-gap: 4px; align-content: center; overflow: hidden; }
+  #whenChips.wrap .chip { height: 28px; min-height: 0; }
+  #whenChips.wrap .when__sep { display: none; }
+}
+@media (min-width: 900px) {
+  /* two balanced rows: Soon…Tomorrow on top, the days and All week underneath */
+  #whenChips .when__break { flex-basis: 100%; height: 0; }
+  #whenChips.wrap .chip { flex: 1 1 auto; justify-content: center; }
+}

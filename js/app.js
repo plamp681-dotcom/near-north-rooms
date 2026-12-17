@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=53";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=53";
+import { CONFIG } from "./config.js?v=59";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=59";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=53";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=53";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=53";
-import { renderMenu } from "./extras.js?v=53";
-import { openSuggest } from "./suggest.js?v=53";
-import { addToCalendarLinks } from "./calendar.js?v=53";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=53";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=53";
-import { openSuggestEvent } from "./suggest-event.js?v=53";
-import { startWeather } from "./weather.js?v=53";
-import { startQuotes } from "./quotes.js?v=53";
-import { addBasemap } from "./basemap.js?v=53";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=53";
+} from "./time.js?v=59";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=59";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=59";
+import { renderMenu } from "./extras.js?v=59";
+import { openSuggest } from "./suggest.js?v=59";
+import { addToCalendarLinks } from "./calendar.js?v=59";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=59";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=59";
+import { openSuggestEvent } from "./suggest-event.js?v=59";
+import { startWeather } from "./weather.js?v=59";
+import { startQuotes } from "./quotes.js?v=59";
+import { addBasemap } from "./basemap.js?v=59";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=59";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -54,7 +54,7 @@ function whenChoices() {
     { id: "tonight", label: "Tonight", group: "b" },
     { id: "d1", label: "Tomorrow", group: "b" },
   ];
-  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: DAY_NAMES[(S.now.day + n) % 7], group: "b" });
+  for (let n = 2; n <= 6; n++) out.push({ id: `d${n}`, label: (S.whenShort ? DAY_SHORT : DAY_NAMES)[(S.now.day + n) % 7], group: "b" });
   out.push({ id: "week", label: "All week", group: "c" });
   return out;
 }
@@ -450,17 +450,32 @@ function refresh({ tick = false } = {}) {
 }
 
 // ── When chips ───────────────────────────────────────────────────────────
+// Draw the time buttons with full day names; if they don't all fit on one line, use short
+// names (Sat, Sun…) so the row never has to scroll and push Soon/Today out of sight.
 function renderWhen() {
+  S.whenShort = false;
+  const row = $("#whenChips");
+  row.classList.remove("wrap");
+  drawWhen();
+  if (row.scrollWidth > row.clientWidth + 1) { S.whenShort = true; drawWhen(); }
+  // Still too wide (small laptop): two neat rows instead of a sideways-scrolling strip.
+  if (isDesktop() && row.scrollWidth > row.clientWidth + 1) { row.classList.add("wrap"); S.whenShort = false; drawWhen(); }
+}
+function drawWhen() {
   const wrap = $("#whenChips");
   let prev = null;
   wrap.innerHTML = whenChoices().map(w => {
-    const sep = prev && prev !== w.group ? `<span class="when__sep" aria-hidden="true"></span>` : "";
+    const brk = w.id === "d2" && wrap.classList.contains("wrap") ? `<span class="when__break" aria-hidden="true"></span>` : "";
+    const sep = brk || (prev && prev !== w.group ? `<span class="when__sep" aria-hidden="true"></span>` : "");
     prev = w.group;
     return `${sep}<button class="chip${w.id === "soon" ? " chip--now" : ""}" role="radio" aria-checked="${S.f.when === w.id}" data-when="${w.id}">
       ${w.pulse ? `<span class="pulse" aria-hidden="true"></span>` : ""}${esc(w.label)}</button>`;
   }).join("");
 }
 
+let whenFitT = 0;
+addEventListener("resize", () => { clearTimeout(whenFitT); whenFitT = setTimeout(renderWhen, 150); });
+document.fonts?.ready.then(() => { if (S.now) renderWhen(); });   // re-measure once the display font has loaded
 $("#whenChips").addEventListener("click", e => {
   const b = e.target.closest("[data-when]");
   if (!b) return;
