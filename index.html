@@ -19,7 +19,7 @@
   <link rel="preload" href="fonts/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="css/app.css?v=36">
+  <link rel="stylesheet" href="css/app.css?v=37">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -135,18 +135,21 @@
           <div class="board__head">
             <h2 class="board__title"><span class="live-dot" aria-hidden="true"></span><span id="boardTitle">Next up</span></h2>
             <button class="btn-key" id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button>
+            <div class="board__stats" id="boardStats" aria-hidden="true"></div>
             <label class="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
               <input id="search" type="search" placeholder="Search name, place, notes" autocomplete="off" aria-label="Search meetings">
             </label>
           </div>
           <!-- Ask, clearly, for missing meetings -->
+          <div class="missing-row">
           <button class="missing" data-action="add" id="missingBar">
             <span class="beacon-light" aria-hidden="true"><i></i></span>
             <span class="missing__text"><b id="missingAsk">Know of a meeting not on the list?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
             <span class="missing__cta"><span id="missingCta">Tell us</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
+          </div>
           <div class="legend" id="legend" hidden></div>
           <ol class="board" id="board" aria-live="polite"></ol>
           <div class="board__empty" id="boardEmpty" hidden>
@@ -205,6 +208,6 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/maplibre/maplibre-gl.js"></script>
   <script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
-  <script type="module" src="js/app.js?v=36"></script>
+  <script type="module" src="js/app.js?v=37"></script>
 </body>
 </html>
