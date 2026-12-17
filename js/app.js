@@ -14,6 +14,7 @@ import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky } from "
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
 import { startWeather } from "./weather.js";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,8 +33,9 @@ const S = {
   favs: new Set(JSON.parse(localStorage.getItem("nnr.favs") || "[]")),
   now: chicagoNow(),
   view: { kind: "board" },        // board | place | meeting | event
-  section: "meetings",            // meetings | events | service
+  section: "meetings",            // meetings | events | service | sponsors
   events: [],
+  cards: [],
   me: null,
   results: [],
   lastEta: new Map(),
@@ -170,6 +172,7 @@ function placeStatus(list) {
 }
 
 function renderMarkers() {
+  if (S.section === "sponsors") { for (const mk of markers.values()) mk.remove(); clearPins(); return; }   // never on the map
   if (S.section !== "meetings") {
     for (const mk of markers.values()) mk.remove();
     renderPins(map, L, sectionItems(), openEvent, S.view.kind === "event" ? S.view.id : null);
@@ -288,6 +291,7 @@ function rowHTML(m, i, tick) {
 const LIMIT = 250;
 function renderBoard(tick = false) {
   const board = $("#board");
+  if (S.section === "sponsors") return renderSponsorsBoard();
   if (S.section !== "meetings") return renderEventsBoard();
   const list = S.results;
   const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", d1: "Tomorrow", week: "This week" };
@@ -326,13 +330,29 @@ function renderEventsBoard() {
   const mapped = items.filter(e => e.lat != null && e.attendance !== "online").length;
   $("#hudCount").innerHTML = `<b>${items.length}</b> ${S.section === "service" ? "opening" : "event"}${items.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${mapped}</b> on the map</span>`;
 }
+function renderSponsorsBoard() {
+  const board = $("#board");
+  $("#boardTitle").textContent = SPONSOR_SECTION.title;
+  board.hidden = false; $("#boardEmpty").hidden = true;
+  board.innerHTML = cardsHTML(S.cards, S.f.q);
+  const n = S.cards.length;
+  $("#hudCount").innerHTML = `<b>${n}</b> card${n === 1 ? "" : "s"}`;
+}
+$("#board").addEventListener("click", e => {
+  const r = e.target.closest("[data-role]");
+  if (r) { setCardRole(r.dataset.role); renderSponsorsBoard(); return; }
+  const reach = e.target.closest("[data-reach]");
+  if (reach) { e.stopPropagation(); const c = S.cards.find(x => String(x.id) === reach.dataset.reach); if (c) openReachOut(c); }
+}, true);
+
 function setSection(sec) {
   S.section = sec;
   $("#app").dataset.section = sec;
   document.querySelectorAll(".sections [data-section]").forEach(b => b.setAttribute("aria-selected", b.dataset.section === sec));
-  const s = SECTIONS[sec];
+  const s = sec === "sponsors" ? SPONSOR_SECTION : SECTIONS[sec];
   $("#missingAsk").textContent = s.ask || "Know of a meeting not on the list?";
   $("#missingSub").textContent = s.sub || "Lots of rooms aren't on any list yet.";
+  $("#missingCta").textContent = sec === "sponsors" ? "Post a card" : "Tell us";
   $("#addBtn span:last-child").textContent = sec === "meetings" ? "Know of a meeting not on the list?" : sec === "events" ? "Know of an event not on the list?" : "Know of a service need not on the list?";
   $("#search").placeholder = sec === "meetings" ? "Search name, place, notes" : "Search title, group, place";
   showBoard(); refresh();
@@ -769,7 +789,10 @@ function pinCenter() {
   return map.containerPointToLatLng([size.x / 2, size.y * 0.45]);
 }
 $("#addBtn").addEventListener("click", () => startPinMode());
-document.addEventListener("click", e => { if (e.target.closest('[data-action="add"]')) startPinMode(); });
+document.addEventListener("click", e => {
+  if (!e.target.closest('[data-action="add"]')) return;
+  if (S.section === "sponsors") openCardForm(); else startPinMode();
+});
 $("#pinCancel").addEventListener("click", endPinMode);
 $("#pinOnline").addEventListener("click", () => { endPinMode(); addType === "meeting" ? openSuggest({ online: true }) : openSuggestEvent({ kind: addType, online: true }); });
 $("#pinConfirm").addEventListener("click", () => { const c = pinCenter(); endPinMode(); addType === "meeting" ? openSuggest({ latlng: c }) : openSuggestEvent({ kind: addType, latlng: c }); });
@@ -819,6 +842,7 @@ async function boot() {
     S.all = meetings; S.demo = demo; S.meta = meta;
     S.places = groupByPlace(meetings);
     loadEvents(demo).then(ev => { S.events = ev; if (S.section !== "meetings") refresh(); openFromHash(); });
+    loadCards(demo).then(cards => { S.cards = cards; if (S.section === "sponsors") refresh(); });
     $("#demoBanner").hidden = !demo;
     if (demo) map.invalidateSize();
   } catch (err) {

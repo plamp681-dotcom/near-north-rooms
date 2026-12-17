@@ -75,10 +75,12 @@ async function renderTabs() {
       <button class="chip" data-tab="history" aria-pressed="${tab === "history"}">Reviewed</button>
       <button class="chip" data-tab="new" aria-pressed="${tab === "new"}">+ Add directly</button>
       <button class="chip" data-tab="events" aria-pressed="${tab === "events"}">Events &amp; service</button>
+      <button class="chip" data-tab="sponsors" aria-pressed="${tab === "sponsors"}">Sponsorship</button>
     </div><div id="list"><p class="small">Loading…</p></div>`;
   document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; renderTabs(); } });
   const list = document.getElementById("list");
   try {
+    if (tab === "sponsors") { await renderSponsorsAdmin(list); return; }
     if (tab === "events") {
       const rows = await api("events?select=*&order=status.desc,starts_on.asc.nullsfirst");
       list.innerHTML = rows.length ? "" : empty("No events or service opportunities yet.");
@@ -320,6 +322,62 @@ function eventEditor(r, onSave, saveLabel, onReject, rejectLabel = "Reject") {
     try { await onSave(data); } catch (ex) { err.textContent = ex.message; }
   });
   return f;
+}
+
+// ── Sponsorship: cards to approve + private notes to pass on ─────────────
+async function renderSponsorsAdmin(list) {
+  const [cards, notes] = await Promise.all([
+    api("sponsor_cards?select=*&status=neq.rejected&order=status.desc,created_at.desc"),
+    api("sponsor_messages?select=*,sponsor_cards(name,role,contact)&status=eq.new&order=created_at.asc"),
+  ]);
+  list.innerHTML = `
+    <h2 class="adm-h">Notes to pass on <b>${notes.length || ""}</b></h2>
+    <p class="small">Each note is for the person on a card. Contact them privately, share the note and how to reach the sender, then mark it passed on.</p>
+    <div id="notes"></div>
+    <h2 class="adm-h">Cards</h2><div id="cards"></div>`;
+  const nBox = list.querySelector("#notes"), cBox = list.querySelector("#cards");
+  if (!notes.length) nBox.innerHTML = empty("No notes waiting.");
+  for (const n of notes) {
+    const el = document.createElement("article");
+    el.className = "q";
+    const c = n.sponsor_cards || {};
+    el.innerHTML = `<div class="q__body">
+      <p><b>To:</b> ${esc(c.name || "?")} (${c.role === "sponsor" ? "willing to sponsor" : "looking for a sponsor"}) · reach them at <b>${esc(c.contact || "?")}</b></p>
+      <p><b>From:</b> ${esc(n.from_name)} · reach them at <b>${esc(n.contact)}</b></p>
+      ${n.message ? `<p class="ref">${esc(n.message)}</p>` : ""}
+      <p class="small">${esc(when(n.created_at))}</p>
+      <div class="q__actions"><button class="btn red" data-done>Mark passed on</button><button class="btn ghost" data-close-note>Close without passing on</button></div></div>`;
+    el.addEventListener("click", async e => {
+      const st = e.target.closest("[data-done]") ? "passed_on" : e.target.closest("[data-close-note]") ? "closed" : null;
+      if (!st) return;
+      try { await api(`sponsor_messages?id=eq.${n.id}`, { method: "PATCH", body: { status: st }, prefer: "return=minimal" }); toast(st === "passed_on" ? "Marked passed on" : "Closed"); el.remove(); }
+      catch (ex) { toast(ex.message); }
+    });
+    nBox.append(el);
+  }
+  if (!cards.length) cBox.innerHTML = empty("No sponsorship cards yet.");
+  for (const c of cards) {
+    const pending = c.status === "pending";
+    const el = document.createElement("article");
+    el.className = "q";
+    el.innerHTML = `<div class="q__head"><span class="q__line" style="--lc:${pending ? "var(--red)" : "var(--gold)"}"></span>
+        <div><div class="q__title">${esc(c.name)}</div><div class="q__meta">${c.role === "sponsor" ? "Willing to sponsor" : "Looking for a sponsor"}${c.sobriety ? ` · ${esc(c.sobriety)}` : ""} · expires ${esc(c.expires_on)}</div></div>
+        <div class="q__when"><span class="tag ${pending ? "" : "tag--open"}">${pending ? "waiting" : "live"}</span></div></div>
+      <div class="q__body">
+        ${c.home_group ? `<p><b>Home group:</b> ${esc(c.home_group)}</p>` : ""}${c.meetings ? `<p><b>Usually at:</b> ${esc(c.meetings)}</p>` : ""}
+        ${c.about ? `<p>${esc(c.about)}</p>` : ""}<p class="small">Private contact: ${esc(c.contact)}</p>
+        <p class="small">Check it shows a first name or nickname only, and nothing that identifies someone.</p>
+        <div class="q__actions">${pending ? `<button class="btn red" data-ok>Approve</button><button class="btn ghost" data-no>Reject</button>` : `<button class="btn ghost" data-renew>Keep up 90 more days</button><button class="btn ghost" data-del>Take down</button>`}</div></div>`;
+    el.addEventListener("click", async e => {
+      try {
+        if (e.target.closest("[data-ok]")) { await api(`sponsor_cards?id=eq.${c.id}`, { method: "PATCH", body: { status: "approved", reviewed_at: new Date().toISOString() }, prefer: "return=minimal" }); toast("Approved"); renderTabs(); }
+        else if (e.target.closest("[data-no]")) { await api(`sponsor_cards?id=eq.${c.id}`, { method: "PATCH", body: { status: "rejected", reviewed_at: new Date().toISOString() }, prefer: "return=minimal" }); toast("Rejected"); el.remove(); }
+        else if (e.target.closest("[data-renew]")) { const d = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10); await api(`sponsor_cards?id=eq.${c.id}`, { method: "PATCH", body: { expires_on: d }, prefer: "return=minimal" }); toast("Extended 90 days"); renderTabs(); }
+        else if (e.target.closest("[data-del]")) { if (!confirm(`Take down ${c.name}'s card? Any notes to them are deleted too.`)) return; await api(`sponsor_cards?id=eq.${c.id}`, { method: "DELETE" }); toast("Taken down"); el.remove(); }
+      } catch (ex) { toast(ex.message); }
+    });
+    cBox.append(el);
+  }
 }
 
 render();

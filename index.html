@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=17">
+  <link rel="stylesheet" href="css/app.css?v=18">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -108,6 +108,7 @@
             <button role="tab" data-section="meetings" aria-selected="true">Meetings</button>
             <button role="tab" data-section="events" aria-selected="false"><span class="long">Fellowship &amp; </span>Events</button>
             <button role="tab" data-section="service" aria-selected="false">Service<span class="long"> Work</span></button>
+            <button role="tab" data-section="sponsors" aria-selected="false">Sponsors</button>
           </nav>
           <div class="board__head">
             <h2 class="board__title"><span class="live-dot" aria-hidden="true"></span><span id="boardTitle">Next up</span></h2>
@@ -121,7 +122,7 @@
           <button class="missing" data-action="add" id="missingBar">
             <span class="beacon-light" aria-hidden="true"><i></i></span>
             <span class="missing__text"><b id="missingAsk">Know of a meeting not on the list?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
-            <span class="missing__cta">Tell us
+            <span class="missing__cta"><span id="missingCta">Tell us</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
           <div class="legend" id="legend" hidden></div>
@@ -180,6 +181,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=17"></script>
+  <script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>

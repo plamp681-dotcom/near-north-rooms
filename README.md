@@ -39,7 +39,7 @@ CASO's site (chicagoaa.org) blocks automated downloads, so the app can't copy it
 ## Turning on "Add a meeting"
 
 1. Create a free project at supabase.com.
-2. In the SQL Editor, paste all of `supabase/schema.sql` and run it, then do the same with `supabase/events.sql` (Fellowship & Events and Service).
+2. In the SQL Editor, paste all of `supabase/schema.sql` and run it, then do the same with `supabase/events.sql` (Fellowship & Events and Service) and `supabase/sponsors.sql` (sponsorship cards and private notes).
 3. In Authentication → Providers → Email, turn off **Allow new users to sign up**.
 4. In Authentication → Users, add yourself with an email and password.
 5. In the SQL Editor, make yourself the admin:
