@@ -955,7 +955,7 @@ body { font-family: var(--font); letter-spacing: .005em; }
 .skyline--intro { position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; min-height: 140px; z-index: 0; }
 .skyline--intro .win { animation: winOn .4s ease-out both, twinkle var(--t) ease-in-out calc(1.2s + var(--dl) * -1) infinite; animation-delay: calc(var(--dl) * -0.09), 1.2s; }
 @keyframes winOn { from { opacity: 0; } }
-.intro > :not(.skyline):not(.stars-canvas):not(.train) { position: relative; z-index: 2; }
+.intro > :not(.skyline):not(.stars-canvas):not(.train):not(.sky-canvas) { position: relative; z-index: 2; }
 .train--intro { position: absolute; bottom: 8px; left: 0; z-index: 3; width: 100px; animation: trainIntro 2.4s cubic-bezier(.45,.05,.4,1) .2s both; }
 @keyframes trainIntro { from { transform: translateX(-120px); } to { transform: translateX(calc(100vw + 20px)); } }
 
@@ -1021,3 +1021,24 @@ body { font-family: var(--font); letter-spacing: .005em; }
 .fab { gap: 10px; padding-left: 14px; }
 @media (max-width: 400px) { .missing__text span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .missing::after { display: none; } }
+
+/* ── Living sky ────────────────────────────────────────────────────────── */
+.sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.sign > .sky-canvas { opacity: .9; }
+.sign::after {   /* keep the header text readable on bright daytime skies */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.15) 55%, rgba(0,0,0,.35));
+}
+.sign .skyline { z-index: 1; }
+.sign__row { z-index: 3; }
+.stripes { z-index: 3; }
+.intro { background: #0d0b08; }
+.intro::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 50% 44%, rgba(0,0,0,.55), transparent 60%); }
+.intro > .sky-canvas { z-index: 0; }
+.intro > .stars-canvas { z-index: 1; }
+.intro > .skyline--intro { z-index: 1; }
+/* Windows and stars follow the time of day */
+[data-daypart="day"] .skyline .win { opacity: calc(var(--o) * .25); animation: none; }
+[data-daypart="day"] .skyline .sky-star, [data-daypart="dawn"] .skyline .sky-star { display: none; }
+[data-daypart="day"] > .stars-canvas { opacity: .5; }

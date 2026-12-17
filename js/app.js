@@ -10,7 +10,7 @@ import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves } from "./scenery.js";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky } from "./scenery.js";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -752,9 +752,11 @@ async function boot() {
 
   // Scenery: skyline + L train in the header; skyline, train and floating stars on the intro.
   const intro = $("#intro");
+  const stopIntroSky = livingSky(intro, { clouds: 9, cloudScale: 1.8 });
   const stopIntroStars = floatingStars(intro, { count: 70, maxSize: 8 });
   intro.append(makeSkyline({ cls: "skyline skyline--intro", maxWindows: 320 }), makeTrain("train train--intro"));
   $(".sign").prepend(makeSkyline());
+  livingSky($(".sign"), { clouds: 6, cloudScale: .55 });
   $(".stripes").append(makeTrain());
   floatingStars($("#boardEmpty"), { count: 14, maxSize: 6, speed: .6 });
 
@@ -782,7 +784,7 @@ async function boot() {
   const wait = Math.max(0, minIntro - (performance.now() - introStart));
   setTimeout(() => {
     $("#intro").classList.add("done");
-    setTimeout(stopIntroStars, 900);
+    setTimeout(() => { stopIntroStars(); stopIntroSky(); }, 900);
     sessionStorage.setItem("nnr.intro", "1");
     fitArea(false);
     refresh();

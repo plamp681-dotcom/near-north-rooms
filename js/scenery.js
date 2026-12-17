@@ -2,7 +2,12 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
+import { chicagoNow } from "./time.js";
+
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gradSeq = 0;
+// Preview another time of day: add ?sky=HH:MM to the address (e.g. ?sky=19:30).
+const FORCE_MIN = (() => { const m = new URLSearchParams(location.search).get("sky")?.match(/^(\d{1,2}):(\d{2})$/); return m ? +m[1] * 60 + +m[2] : null; })();
 const NS = "http://www.w3.org/2000/svg";
 
 // Seeded random so the skyline looks the same on every visit.
@@ -67,7 +72,15 @@ export function makeSkyline({ cls = "skyline", maxWindows = 220 } = {}) {
     html += `<circle class="sky-star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(2)}" style="--t:${(2 + r() * 4).toFixed(2)}s;--dl:-${(r() * 6).toFixed(2)}s"/>`;
   }
   const shapes = skylineShapes();
-  html += shapes.map(b => `<path class="bldg${b.lm ? " bldg--lm" : ""}" d="${b.d}"/>`).join("");
+  // Volume: each building is lit from one side and shaded on the other, with a darker base.
+  const gid = `bg${++gradSeq}`;
+  html += `<defs>
+    <linearGradient id="${gid}a" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0c0906"/><stop offset=".62" stop-color="#1d170e"/><stop offset=".64" stop-color="#2c2314"/><stop offset="1" stop-color="#3a2e1a"/></linearGradient>
+    <linearGradient id="${gid}b" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#120e08"/><stop offset=".55" stop-color="#2a2114"/><stop offset=".57" stop-color="#3b2f1b"/><stop offset="1" stop-color="#57452a"/></linearGradient>
+    <linearGradient id="${gid}h" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+  </defs>`;
+  html += shapes.map(b => `<path class="bldg${b.lm ? " bldg--lm" : ""}" d="${b.d}" fill="url(#${gid}${b.lm ? "b" : "a"})"/>`).join("");
+  html += `<rect x="0" y="${G - 22}" width="${W}" height="22" fill="url(#${gid}h)" pointer-events="none"/>`;
   const hancock = shapes.find(b => b.hancock);
   if (hancock) html += `<path class="bldg-x" d="M436 22L460 40M460 22L436 40M437 40L461 58M461 40L437 58M438 58L462 76M462 58L438 76"/>`;
   let wins = [];
@@ -179,4 +192,120 @@ export function addLakeWaves(map, L, east = -87.6080) {
   }
   group.addTo(map);
   return group;
+}
+
+
+// ── Living sky: colours, sun/moon and drifting clouds that follow the time in Chicago ──
+const KEYS = [   // minute of day → sky top, sky bottom, cloud light, cloud shade
+  [0,    "#04060d", "#121a2e", "#3a4460", "#0b0f1c"],
+  [330,  "#0a0d1e", "#2b2442", "#55506e", "#1a1728"],
+  [390,  "#2d2a52", "#f2925f", "#ffc79a", "#6c4d68"],
+  [470,  "#4f8fc4", "#f6d7a8", "#fff3e0", "#9aa7bd"],
+  [720,  "#3f86c6", "#a9d6ee", "#ffffff", "#b8c6d6"],
+  [1010, "#4a86bd", "#d9c79c", "#fff4df", "#a9a7b3"],
+  [1095, "#3a2f5a", "#f07b45", "#ffb27a", "#6a3c4a"],
+  [1150, "#1c1838", "#a8476a", "#c9708a", "#2c1f36"],
+  [1230, "#070a16", "#1b2035", "#404a66", "#0d1120"],
+  [1440, "#04060d", "#121a2e", "#3a4460", "#0b0f1c"],
+];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`; };
+function palette(min) {
+  let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= min) i++;
+  const [m0, ...a] = KEYS[i], [m1, ...b] = KEYS[i + 1], t = (min - m0) / (m1 - m0);
+  return a.map((c, k) => mix(c, b[k], t));
+}
+export function daypart(min) {
+  if (min < 330 || min >= 1230) return "night";
+  if (min < 470) return "dawn";
+  if (min < 1095) return "day";
+  return "dusk";
+}
+
+function cloudSprite(w, h, light, shade, r) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.filter = `blur(${Math.max(1.5, h / 22)}px)`;     // soft, cottony edges
+  const puffs = 10 + Math.floor(r() * 8);
+  for (let k = 0; k < puffs; k++) {
+    const px = w * (.15 + .7 * (k / (puffs - 1))) + (r() - .5) * w * .08;
+    const pr = h * (.28 + r() * .26);
+    const py = h * .62 - pr * (.3 + r() * .5);
+    const grad = g.createRadialGradient(px - pr * .25, py - pr * .35, pr * .1, px, py, pr);
+    grad.addColorStop(0, light); grad.addColorStop(.6, mix2(light, shade, .45)); grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = .55 + r() * .3;
+    g.fillStyle = grad; g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill();
+  }
+  return c;
+}
+function mix2(a, b, t) {   // mix two rgb()/hex colours
+  const p = c => c.startsWith("#") ? hex(c) : c.match(/\d+/g).map(Number);
+  const x = p(a), y = p(b);
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
+}
+
+/** Paints a moving sky into `host` (behind its other children). Returns stop(). */
+export function livingSky(host, { clouds = 7, cloudScale = 1 } = {}) {
+  const cv = document.createElement("canvas");
+  cv.className = "sky-canvas";
+  cv.setAttribute("aria-hidden", "true");
+  host.prepend(cv);
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const r = rng(77);
+  let w = 0, h = 0, raf = 0, last = performance.now(), pal = null, palMin = -99, sprites = [];
+  const cl = Array.from({ length: clouds }, (_, i) => ({ x: r(), y: .08 + r() * .5, s: .6 + r() * .8, v: .004 + r() * .01, seed: i }));
+  const size = () => { w = host.clientWidth; h = host.clientHeight; cv.width = Math.max(1, w * dpr); cv.height = Math.max(1, h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sprites = []; };
+  size();
+  // With reduced motion the sky is painted once (no animation loop), so repaint it whenever it resizes.
+  const ro = new ResizeObserver(() => { size(); if (reduce) requestAnimationFrame(draw); }); ro.observe(host);
+
+  const draw = t => {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    const now = chicagoNow();
+    const min = FORCE_MIN != null ? FORCE_MIN : now.min + now.sec / 60;
+    if (Math.abs(min - palMin) > 2 || !pal) {          // refresh colours every couple of minutes
+      pal = palette(min); palMin = min; sprites = [];
+      host.dataset.daypart = daypart(min);
+    }
+    const [top, bottom, light, shade] = pal;
+    if (!sprites.length && w && h) {
+      const rr = rng(3);
+      sprites = cl.map(c => cloudSprite(Math.round(220 * c.s * cloudScale), Math.round(90 * c.s * cloudScale), light, shade, rr));
+    }
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, top); g.addColorStop(1, bottom);
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    // Sun by day, moon by night, travelling in an arc across the sky.
+    const day = min >= 390 && min <= 1110;
+    const f = day ? (min - 390) / 720 : ((min >= 1110 ? min - 1110 : min + 330) / 720);
+    const bx = w * (.06 + .88 * f), by = h * (.95 - .75 * Math.sin(Math.PI * f));
+    const body = day ? 1 : .9;
+    const R = Math.max(6, Math.min(26, h * .16));
+    const glow = ctx.createRadialGradient(bx, by, R * .2, bx, by, R * (day ? 6 : 4));
+    glow.addColorStop(0, day ? "rgba(255,236,190,.85)" : "rgba(220,225,255,.35)");
+    glow.addColorStop(1, "rgba(255,236,190,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by, R * (day ? 6 : 4), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = body; ctx.fillStyle = day ? "#fff4d6" : "#e9ecf5";
+    ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fill();
+    if (!day) { ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.arc(bx - R * .3, by - R * .2, R * .28, 0, 7); ctx.arc(bx + R * .35, by + R * .25, R * .18, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+
+    // Drifting clouds, lit by the current sky.
+    cl.forEach((c, i) => {
+      const sp = sprites[i]; if (!sp) return;
+      c.x += c.v * dt * (reduce ? 0 : 1);
+      const span = w + sp.width;
+      const x = ((c.x * span) % span) - sp.width, y = c.y * h - sp.height / 2;
+      ctx.globalAlpha = day ? .95 : .7;
+      ctx.drawImage(sp, x, y);
+    });
+    ctx.globalAlpha = 1;
+    if (!reduce) raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+  const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+  document.addEventListener("visibilitychange", vis);
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", vis); cv.remove(); };
 }
