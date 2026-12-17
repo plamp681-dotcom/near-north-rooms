@@ -1619,3 +1619,26 @@ html.calm .row--live, html.calm .row--soon .row__eta::before, html.calm .board__
 .skyline--intro .win { animation: none !important; opacity: var(--o); }
 .skyline--intro .win.tw { animation: twinkle var(--t) ease-in-out var(--dl) infinite !important; }
 html.calm .skyline .beam, html.calm .skyline .crown { animation: none; }
+
+/* ══ Midnight navy theme (replaces the dark brown) ══════════════════════ */
+:root {
+  --ink: #070c18;
+  --ink-2: #0a1222;
+  --panel: #0d1629;
+  --panel-2: #121e36;
+  --line: #1c2a47;
+  --line-2: #2b3c5f;
+  --text: #f4ead4;
+  --text-2: #c7c3b4;
+  --text-3: #8d93a3;
+}
+@media (prefers-color-scheme: light) { :root { --ink: #070c18; --ink-2: #0a1222; --panel: #0d1629; --panel-2: #121e36; --line: #1c2a47; --line-2: #2b3c5f; --text: #f4ead4; --text-2: #c7c3b4; --text-3: #8d93a3; } }
+.board__day { background: linear-gradient(90deg, transparent, rgba(13, 22, 41, .94) 20%, rgba(13, 22, 41, .94) 80%, transparent); }
+.hud-count { background: rgba(7, 12, 24, .88); border-color: #22304d; }
+.leaflet-control-attribution { background: rgba(7, 12, 24, .75) !important; }
+.intro { background: #070c18; }
+.sign__clock, .sign__wx { background: rgba(4, 8, 18, .85); border-color: #22304d; }
+.sp-avatar::before, .ev-tile, .plate, .card--help, .sober__cell { background: #050a15; }
+.board__cols { background: #050a15; }
+.skyline .bldg { fill: #0b1324; }
+.skyline .bldg--lm { fill: #0e1830; }

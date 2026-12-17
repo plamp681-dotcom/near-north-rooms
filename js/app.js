@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=41";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=41";
+import { CONFIG } from "./config.js?v=42";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=42";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=41";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=41";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=41";
-import { renderMenu } from "./extras.js?v=41";
-import { openSuggest } from "./suggest.js?v=41";
-import { addToCalendarLinks } from "./calendar.js?v=41";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=41";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=41";
-import { openSuggestEvent } from "./suggest-event.js?v=41";
-import { startWeather } from "./weather.js?v=41";
-import { startQuotes } from "./quotes.js?v=41";
-import { addBasemap } from "./basemap.js?v=41";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=41";
+} from "./time.js?v=42";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=42";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=42";
+import { renderMenu } from "./extras.js?v=42";
+import { openSuggest } from "./suggest.js?v=42";
+import { addToCalendarLinks } from "./calendar.js?v=42";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=42";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=42";
+import { openSuggestEvent } from "./suggest-event.js?v=42";
+import { startWeather } from "./weather.js?v=42";
+import { startQuotes } from "./quotes.js?v=42";
+import { addBasemap } from "./basemap.js?v=42";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=42";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -155,7 +155,7 @@ function initMap() {
   const area = [[a.south, a.west], [a.south, a.east], [a.north, a.east], [a.north, a.west]];
   // Everything outside the service area is blanked out, so the map is only the neighborhood.
   // (Mostly never seen: the map is locked to the area. It only shows under the phone list's slack.)
-  L.polygon([world, area], { stroke: false, fillOpacity: 1, className: "outside-mask", interactive: false,
+  L.polygon([world, area], { stroke: false, fillOpacity: .62, className: "outside-mask", interactive: false,
     renderer: L.svg({ padding: 2 }) }).addTo(map);
   L.polygon(area, { color: "#d9b36c", weight: 1.5, opacity: .6, fill: false, className: "area-edge", interactive: false }).addTo(map);
 
@@ -235,23 +235,29 @@ const PEEK_FRACTION = 0.50;   // the phone list's resting height, as a share of 
  * On phones the list covers the bottom, so the map may scroll that much further south
  * for the southern edge (Madison St) to come up above the list.
  */
-function frameArea() {
+function frameArea(fit = true) {
+  // Show the WHOLE service area in one view. At that zoom the map can't be dragged or zoomed out;
+  // zoom in and you can move around, but never beyond this frame.
   const a = CONFIG.area;
   const area = L.latLngBounds([a.south, a.west], [a.north, a.east]);
   map.invalidateSize();
   map.setMaxBounds(null);
-  const z = map.getBoundsZoom(area, true);          // smallest zoom where the area covers the whole map
+  map.setMinZoom(10);
+  const covered = isDesktop() ? 0 : map.getSize().y * PEEK_FRACTION;          // the phone list covers the bottom
+  const opts = { paddingTopLeft: [10, 64], paddingBottomRight: [10, covered + 10], animate: false };
+  const z = map.getBoundsZoom(area, false, L.point(20, 74 + covered));
+  if (fit) map.fitBounds(area, opts);
+  const center = fit ? map.getCenter() : map.getCenter();
+  // The frame = what's visible at the fitted zoom (the area plus the margins around it).
+  const frame = fit ? map.getBounds() : (map._nnrFrame || map.getBounds());
+  map._nnrFrame = frame;
   map.setMinZoom(z);
-  let south = a.south;
-  if (!isDesktop()) south = map.unproject(map.project([a.south, a.west], z).add([0, map.getSize().y * PEEK_FRACTION]), z).lat;
-  const limits = L.latLngBounds([south, a.west], [a.north, a.east]);
-  map.setMaxBounds(limits);
-  return { z, limits };
+  map.setMaxBounds(frame.pad(0.001));
+  return { z, frame, center };
 }
 
 function fitArea(animate = true) {
-  const { z, limits } = frameArea();
-  map.setView(limits.getCenter(), z, { animate: animate && !reduceMotion });
+  frameArea(true);
 }
 
 // ── ETA text (CTA arrival board style) ───────────────────────────────────
@@ -898,8 +904,8 @@ async function boot() {
   map.getContainer().addEventListener("wheel", () => { userMoved = true; }, { passive: true });
   map.getContainer().addEventListener("touchstart", e => { if (e.touches.length > 1) userMoved = true; }, { passive: true });
   new ResizeObserver(() => {
-    if (!userMoved && S.view.kind === "board") fitArea(false);
-    else map.panInsideBounds(frameArea().limits, { animate: false });
+    if (!userMoved && S.view.kind === "board") frameArea(true);
+    else { frameArea(false); map.panInsideBounds(map._nnrFrame, { animate: false }); }
   }).observe(map.getContainer());
 
   if (CONFIG.goatcounter) {

@@ -5,10 +5,11 @@
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 
 const C = {
-  bg: "#15120d", resid: "#19150f", water: "#0f3d5c", waterway: "#16587e", park: "#173d24", wood: "#18402a",
-  building: "#231e16", bOutline: "#30291d", path: "#2a2419", minor: "#3a3222",
-  majCase: "#2b2418", majIn: "#6e5a36", mwCase: "#2b2418", mwIn: "#a88a4e", rail: "#4a4438",
-  label: "#e9dfc6", labelDim: "#bcae8c", halo: "#0d0b08", waterLabel: "#7fc3e0",
+  // midnight navy land, bright blue water, green parks, gold highways
+  bg: "#0a1120", resid: "#0c1426", water: "#13477a", waterway: "#1d5f99", park: "#16402c", wood: "#174532",
+  building: "#131d33", bOutline: "#1d2a45", path: "#1a2640", minor: "#25324f",
+  majCase: "#18223a", majIn: "#5a6584", mwCase: "#18223a", mwIn: "#b8964f", rail: "#3a4560",
+  label: "#ece3cc", labelDim: "#a9b0c2", halo: "#070c18", waterLabel: "#8fd0f0",
 };
 
 /** Multiply the widths in a MapLibre width value (number or zoom-interpolate expression). */
