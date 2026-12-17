@@ -14,6 +14,7 @@ import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePla
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
 import { startWeather } from "./weather.js";
+import { startQuotes } from "./quotes.js";
 import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js";
 
 const $ = s => document.querySelector(s);
@@ -839,6 +840,7 @@ async function boot() {
   floatingStars($("#boardEmpty"), { count: 14, maxSize: 6, speed: .6 });
 
   startWeather($("#weather"));
+  startQuotes($("#quote"), reduceMotion);
   initMap();
   wireCloseButtons();
   paintClock();
