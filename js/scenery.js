@@ -2,7 +2,7 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
-import { chicagoNow } from "./time.js?v=47";
+import { chicagoNow } from "./time.js?v=48";
 
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
@@ -208,19 +208,23 @@ function shoreLng(lat) {
 }
 
 export function addLakeWaves(map, L, east = -87.6080) {
+  // Short, scattered swells rather than full rows, kept a little offshore, so the water reads as
+  // moving lake and never as a block with straight edges.
   const group = L.layerGroup();
+  const r = rng(7171);
   let row = 0;
-  for (let lat = 41.9250; lat > 41.8820; lat -= 0.0016, row++) {
-    if (lat > 41.8907 && lat < 41.8924) continue;                 // Navy Pier
-    const start = shoreLng(lat) + 0.0011;
-    if (start > east - 0.001) continue;
-    const pts = [];
-    const phase = row * 1.7;
-    for (let lng = start; lng <= east; lng += 0.00045) {
-      pts.push([lat + Math.sin((lng * 2600) + phase) * 0.00012, lng]);
+  for (let lat = 41.9235; lat > 41.8835; lat -= 0.0021, row++) {
+    if (lat > 41.8895 && lat < 41.8935) continue;                 // Navy Pier
+    const shore = shoreLng(lat) + 0.0024, edge = east - 0.0012;
+    let lng = shore + r() * 0.004;
+    while (lng < edge - 0.002) {
+      const len = 0.0025 + r() * 0.0045;
+      const end = Math.min(lng + len, edge), phase = r() * 6.3, jitter = (r() - .5) * 0.0006;
+      const pts = [];
+      for (let x = lng; x <= end; x += 0.00045) pts.push([lat + jitter + Math.sin(x * 2600 + phase) * 0.00011, x]);
+      if (pts.length >= 3) L.polyline(pts, { className: `wave wave--${(row + pts.length) % 3}`, weight: 1.3, interactive: false, smoothFactor: 0 }).addTo(group);
+      lng = end + 0.002 + r() * 0.005;
     }
-    if (pts.length < 3) continue;
-    L.polyline(pts, { className: `wave wave--${row % 3}`, weight: 1.4, interactive: false, smoothFactor: 0 }).addTo(group);
   }
   group.addTo(map);
   return group;

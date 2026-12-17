@@ -48,7 +48,13 @@ function recolor(style) {
     else if (l.type === "line" && /minor|service|street/.test(id)) set("line-color", C.minor);
     else if (l.type === "line" && /path|track|pedestrian|footway/.test(id)) set("line-color", C.path);
     else if (l.type === "line" && /rail/.test(id)) set("line-color", C.rail);
+    else if (l.type === "fill" && /pier/.test(id)) set("fill-color", C.building);
+    else if (l.type === "line" && /pier/.test(id)) { set("line-color", C.path); set("line-opacity", .6); }
     else if (l.type === "symbol") {
+      // The app draws its own gold neighborhood names, so the map's place names would only double up.
+      if (/^place_|oneway/.test(id)) { (l.layout = l.layout || {}).visibility = "none"; continue; }
+      // Street names only once zoomed in, so the overview isn't a pile of overlapping words.
+      if (/^highway_name/.test(id)) l.minzoom = Math.max(l.minzoom || 0, 14.6);
       if (/water/.test(id)) { set("text-color", C.waterLabel); set("text-halo-color", C.halo); }
       else if (/highway|road|street/.test(id)) { set("text-color", C.labelDim); set("text-halo-color", C.halo); set("text-halo-width", 1.2); }
       else { set("text-color", C.label); set("text-halo-color", C.halo); set("text-halo-width", 1.2); }
@@ -96,7 +102,8 @@ function addTraffic(gl) {
   const src = Object.keys(gl.getStyle().sources).find(k => gl.getStyle().sources[k].type === "vector");
   if (!src) return;
   const before = gl.getStyle().layers.find(l => l.type === "symbol")?.id;
-  const roads = ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], true, false];
+  // Only the expressways and Lake Shore Drive: on every street it looked like confetti.
+  const roads = ["match", ["get", "class"], ["motorway", "trunk"], true, false];
   const base = { type: "line", source: src, "source-layer": "transportation", filter: roads, minzoom: 12,
     layout: { "line-cap": "round", "line-join": "round" } };
   gl.addLayer({ ...base, id: "nnr-traffic-head", paint: { "line-color": "#fff2c8", "line-opacity": .8,
