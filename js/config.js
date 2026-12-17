@@ -25,7 +25,7 @@ export const CONFIG = {
 // Links shown in the menu.
 export const LINKS = [
   { label: "Today's Daily Reflection (aa.org)", href: "https://www.aa.org/daily-reflection" },
-  { label: "Read the Big Book free (aa.org)", href: "https://www.aa.org/the-big-book" },
+  { label: "Read "Alcoholics Anonymous" free (aa.org)", href: "https://www.aa.org/the-big-book" },
   { label: "Twelve Steps and Twelve Traditions (aa.org)", href: "https://www.aa.org/twelve-steps-and-twelve-traditions" },
   { label: "Chicago Area Service Office", href: "https://www.chicagoaa.org/" },
 ];

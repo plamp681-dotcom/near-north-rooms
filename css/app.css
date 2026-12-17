@@ -1384,3 +1384,4 @@ html.calm .intro__reveal { transform: none; } html.calm .intro__nib { display: n
 .intro__star { width: 92px; height: 92px; }
 .brand__star { width: 40px; height: 40px; }
 @media (max-width: 560px) { .brand__star { width: 34px; height: 34px; } }
+.when__quote figcaption { font-style: normal; }

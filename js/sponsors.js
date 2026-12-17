@@ -19,7 +19,7 @@ export async function loadCards(includeDemo) {
     } catch { /* offline */ }
   }
   if (includeDemo) rows = rows.concat([
-    { id: "demo1", role: "sponsor", name: "Demo · Mike T.", identity: "Man", sobriety: "12 years", home_group: "Demo Men's Stag", meetings: "Wednesday 10 PM Men's Stag; Saturday 9:30 AM Big Book", about: "I take guys through the Big Book, one step at a time. Patient, available evenings. (Demo — not a real person.)", demo: true },
+    { id: "demo1", role: "sponsor", name: "Demo · Mike T.", identity: "Man", sobriety: "12 years", home_group: "Demo Men's Stag", meetings: "Wednesday 10 PM Men's Stag; Saturday 9:30 AM Big Book", about: "I take guys through the book Alcoholics Anonymous, one step at a time. Patient, available evenings. (Demo — not a real person.)", demo: true },
     { id: "demo2", role: "sponsor", name: "Demo · Rosa", identity: "Woman", sobriety: "6 years", home_group: "Demo Women in Recovery", meetings: "Tuesday 7 PM Women in Recovery; Sunday noon", about: "Happy to sponsor women new to the program. (Demo — not a real person.)", demo: true },
     { id: "demo3", role: "seeking", name: "Demo · J.", identity: "", sobriety: "45 days", home_group: "", meetings: "Daily noon meeting in River North", about: "Looking for someone who works the steps and has time for a weekly call. (Demo — not a real person.)", demo: true },
   ]);
