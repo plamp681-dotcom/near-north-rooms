@@ -1,5 +1,5 @@
 // Loads meetings (Meeting Guide JSON format) and normalises them.
-import { CONFIG, publicHeaders } from "./config.js?v=42";
+import { CONFIG, publicHeaders } from "./config.js?v=43";
 
 // A meeting counts as NEW for this many days after it first appears in the app.
 export const NEW_DAYS = 30;

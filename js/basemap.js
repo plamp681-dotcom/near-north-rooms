@@ -69,13 +69,48 @@ export async function addBasemap(map, L) {
     const r = await fetch(STYLE_URL);
     if (!r.ok) return false;
     const style = recolor(await r.json());
-    L.maplibreGL({
+    const layer = L.maplibreGL({
       style, interactive: false,
       attribution: '&copy; <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
     }).addTo(map);
+    if (!document.documentElement.classList.contains("calm")) {
+      const gl = layer.getMaplibreMap();
+      gl.once("load", () => addTraffic(gl));
+    }
     return true;
   } catch (e) {
     console.warn("Vector map unavailable, using picture tiles.", e);
     return false;
   }
+}
+
+
+// ── Traffic: moving headlights / taillights drawn on the real main roads ──
+// MapLibre can't offset a dash pattern, so we step through a sequence of patterns (the
+// standard "animated line" technique) at a modest frame rate to keep it light on laptops.
+const STEPS = [
+  [0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
+  [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5],
+];
+function addTraffic(gl) {
+  const src = Object.keys(gl.getStyle().sources).find(k => gl.getStyle().sources[k].type === "vector");
+  if (!src) return;
+  const before = gl.getStyle().layers.find(l => l.type === "symbol")?.id;
+  const roads = ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], true, false];
+  const base = { type: "line", source: src, "source-layer": "transportation", filter: roads, minzoom: 12,
+    layout: { "line-cap": "round", "line-join": "round" } };
+  gl.addLayer({ ...base, id: "nnr-traffic-head", paint: { "line-color": "#fff2c8", "line-opacity": .8,
+    "line-width": ["interpolate", ["linear"], ["zoom"], 12, .8, 16, 2.2], "line-dasharray": STEPS[0] } }, before);
+  gl.addLayer({ ...base, id: "nnr-traffic-tail", paint: { "line-color": "#ff4a4a", "line-opacity": .75,
+    "line-width": ["interpolate", ["linear"], ["zoom"], 12, .8, 16, 2.2], "line-dasharray": STEPS[7] } }, before);
+  let i = 0, last = 0;
+  const tick = t => {
+    if (t - last > 90) {               // about 11 steps a second
+      last = t; i = (i + 1) % STEPS.length;
+      gl.setPaintProperty("nnr-traffic-head", "line-dasharray", STEPS[i]);
+      gl.setPaintProperty("nnr-traffic-tail", "line-dasharray", STEPS[(STEPS.length - i) % STEPS.length]);
+    }
+    if (!document.hidden) requestAnimationFrame(tick); else document.addEventListener("visibilitychange", () => requestAnimationFrame(tick), { once: true });
+  };
+  requestAnimationFrame(tick);
 }
