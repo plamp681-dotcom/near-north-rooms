@@ -16,6 +16,7 @@ with a free Supabase database for the "Add a meeting" queue.
 | `scripts/build_meetings.py` | Builds `data/meetings.json` from CASO's list (a feed URL or a saved file) |
 | `.github/workflows/update-meetings.yml` | Runs that script every night |
 | `supabase/schema.sql` | Database tables and security rules |
+| `resources/` | 4th Step guide (HTML) and worksheet (Excel, rebuilt by `scripts/make_fourth_step.py`) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install-to-home-screen and offline support |
 
 ## Run it on your computer

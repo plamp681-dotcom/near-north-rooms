@@ -103,6 +103,16 @@ export function renderMenu(el, S) {
     <div class="card legend legend--card">${legendHTML()}</div>
 
     <div class="card">
+      <h3>Step work</h3>
+      <p>A plain-language guide to writing your 4th Step inventory, and a worksheet to fill in. Work it with your sponsor.</p>
+      <ul class="linklist">
+        <li><a href="resources/fourth-step-guide.html" target="_blank" rel="noopener">4th Step guide (read or print)</a></li>
+        <li><a href="resources/fourth-step-worksheet.xlsx" download>4th Step worksheet (Excel / Google Sheets)</a></li>
+      </ul>
+      <p class="small">The worksheet saves to your own device. Nothing you write is sent anywhere.</p>
+    </div>
+
+    <div class="card">
       <h3>Reading</h3>
       <ul class="linklist">${LINKS.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>
     </div>

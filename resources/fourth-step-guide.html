@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4th Step Guide · Near North Rooms</title>
+  <meta name="description" content="A plain-language, step-by-step guide to writing a 4th Step inventory, with a free worksheet.">
+  <link rel="icon" href="../icons/star.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Jost"; src: url("../fonts/jost.woff2") format("woff2"); font-weight: 300 800; }
+    @font-face { font-family: "Josefin Sans"; src: url("../fonts/josefin-sans.woff2") format("woff2"); font-weight: 300 700; }
+    :root { --ink: #0d0b08; --paper: #fbf6ea; --gold: #b08a45; --gold-hi: #d9b36c; --text: #1f1a12; --soft: #5a4d36; --line: #e2d5b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--text); font: 17px/1.6 "Jost", "Century Gothic", system-ui, sans-serif; }
+    header { background: var(--ink); color: #f4ead4; padding: 34px 20px 26px; text-align: center; border-bottom: 3px double var(--gold-hi); }
+    header svg { width: 34px; height: 34px; fill: #e0303f; }
+    h1 { font: 700 30px/1.15 "Josefin Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 10px 0 6px; color: var(--gold-hi); }
+    header p { margin: 0; color: #d9cdb0; }
+    main { max-width: 820px; margin: 0 auto; padding: 22px 20px 60px; }
+    h2 { font: 700 20px/1.3 "Josefin Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 42px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+    h3 { font: 700 15px/1.3 "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; margin: 24px 0 6px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 8px; border: 1px solid var(--gold); background: var(--gold-hi); color: #120e07; text-decoration: none;
+      font: 700 13px/1 "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+    .btn.ghost { background: transparent; color: var(--text); }
+    .toc { background: #fff; border: 1px solid var(--line); padding: 14px 20px; margin: 20px 0; columns: 2; column-gap: 30px; }
+    .toc a { color: var(--text); text-decoration: none; display: block; padding: 3px 0; break-inside: avoid; }
+    .toc a:hover { color: var(--gold); }
+    .note { background: #fff; border-left: 4px solid var(--gold-hi); padding: 12px 16px; margin: 16px 0; }
+    .note.care { border-left-color: #e0303f; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); margin: 16px 0; background: #fff; }
+    .cols div { padding: 12px; border-right: 1px solid var(--line); }
+    .cols div:last-child { border-right: 0; }
+    .cols b { display: block; font: 700 12px/1.3 "Josefin Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; margin: 14px 0; font-size: 15px; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: var(--ink); color: #f4ead4; font: 700 12px/1.3 "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    ul.check { list-style: none; padding-left: 0; }
+    ul.check li { padding-left: 26px; position: relative; margin: 6px 0; }
+    ul.check li::before { content: "☐"; position: absolute; left: 0; color: var(--gold); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chips span { border: 1px solid var(--line); background: #fff; padding: 3px 10px; font-size: 14px; }
+    dl dt { font-weight: 600; margin-top: 10px; }
+    dl dd { margin: 2px 0 0 0; color: var(--soft); }
+    footer { text-align: center; color: var(--soft); font-size: 14px; padding: 30px 20px; border-top: 1px solid var(--line); }
+    @media (max-width: 640px) { .cols { grid-template-columns: 1fr 1fr; } .cols div:nth-child(2) { border-right: 0; } .toc { columns: 1; } h1 { font-size: 23px; } }
+    @media print {
+      body { background: #fff; font-size: 12pt; }
+      header { background: #fff; color: #000; border-bottom: 2px solid #000; padding: 10px; }
+      header p, h1 { color: #000; }
+      .toolbar, .toc { display: none; }
+      h2 { break-after: avoid; } table, .cols, .note { break-inside: avoid; }
+      a { color: #000; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <svg viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 11.5,-19.9 39.8,-23 23,0 39.8,23 11.5,19.9 0,46 -11.5,19.9 -39.8,23 -23,0 -39.8,-23 -11.5,-19.9"/></svg>
+  <h1>4th Step Guide</h1>
+  <p>A plain-language walkthrough for writing your inventory</p>
+</header>
+<main>
+  <div class="toolbar">
+    <a class="btn" href="fourth-step-worksheet.xlsx" download>Download the worksheet (Excel)</a>
+    <button class="btn ghost" onclick="print()">Print or save as PDF</button>
+    <a class="btn ghost" href="../">Back to Near North Rooms</a>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <a href="#begin">1. Before you begin</a>
+    <a href="#layout">2. How the inventory is laid out</a>
+    <a href="#resent">3. Part one: Resentments</a>
+    <a href="#affects">4. What each resentment threatens</a>
+    <a href="#mypart">5. Finding my part</a>
+    <a href="#fears">6. Part two: Fears</a>
+    <a href="#rel">7. Part three: Relationships</a>
+    <a href="#harms">8. The harms list</a>
+    <a href="#patterns">9. Looking for patterns</a>
+    <a href="#stuck">10. When you get stuck</a>
+    <a href="#next">11. After you finish</a>
+    <a href="#care">12. Taking care of yourself</a>
+  </nav>
+
+  <p>The 4th Step asks us to make a searching and fearless moral inventory of ourselves. That sounds big. In practice it's
+  a pen, some paper (or the worksheet), honesty, and a little time each day. This guide walks through one widely used way
+  of doing it, the column method. <b>Your sponsor's direction comes first.</b> If they suggest a different approach, follow them.</p>
+
+  <h2 id="begin">1. Before you begin</h2>
+  <ul class="check">
+    <li><b>Talk with your sponsor.</b> Agree on how you'll do it and roughly when you'll meet for the 5th Step.</li>
+    <li><b>Pick a time and place.</b> 20–40 minutes a day, somewhere private, works better than one marathon session.</li>
+    <li><b>Choose your format.</b> The free worksheet (Excel or Google Sheets), a notebook, or printed pages: whatever you'll actually use.</li>
+    <li><b>Start with a quiet moment.</b> Many people say a short prayer or simply ask to be honest before they write.</li>
+    <li><b>Keep going to meetings</b> while you write. Call someone if it stirs things up.</li>
+  </ul>
+  <div class="note"><b>What it is, and isn't.</b> It is an honest look at what's been blocking us, so we can change. It is not a
+  punishment, a confession booth, or a list of reasons to hate ourselves. We'll write down our strengths too, and we're looking for
+  <i>patterns</i>, not perfection.</div>
+
+  <h2 id="layout">2. How the inventory is laid out</h2>
+  <p>Each part uses columns. The secret is to <b>go down the first column before you go across.</b> Listing everything first keeps you from
+  getting stuck in one story.</p>
+  <div class="cols">
+    <div><b>Column 1</b>Who or what I'm resentful at</div>
+    <div><b>Column 2</b>What happened, in a sentence or two</div>
+    <div><b>Column 3</b>Which parts of my life it threatened</div>
+    <div><b>Column 4</b>My own part in it</div>
+  </div>
+  <p>Fears and relationships use similar columns. The worksheet has them all set up for you.</p>
+
+  <h2 id="resent">3. Part one: Resentments</h2>
+  <h3>Step A. Make the list (column 1 only)</h3>
+  <p>Write every person, institution or principle you feel resentment toward, now or in the past. Big or small. Don't explain yet;
+  names only. If you're unsure whether something "counts," write it down.</p>
+  <p>Places resentments often hide:</p>
+  <div class="chips">
+    <span>Parents &amp; step-parents</span><span>Brothers &amp; sisters</span><span>Partners &amp; exes</span><span>Children</span><span>Friends</span>
+    <span>Bosses &amp; coworkers</span><span>Teachers &amp; schools</span><span>Landlords</span><span>Police &amp; courts</span><span>Religion</span>
+    <span>Government</span><span>Doctors &amp; hospitals</span><span>People in the program</span><span>God</span><span>Myself</span>
+    <span>Ideas: unfairness, money, "the system"</span>
+  </div>
+  <h3>Step B. What happened (column 2)</h3>
+  <p>For each name, write briefly what they did, or what you believe they did. Stick to a sentence or two. This isn't the place to argue the case.</p>
+  <h3>Step C. What it threatened (column 3)</h3>
+  <p>Tick which parts of your life felt threatened. See <a href="#affects">section 4</a> for what each one means.</p>
+  <h3>Step D. My part (column 4)</h3>
+  <p>Set aside what the other person did for a moment. Ask the questions in <a href="#mypart">section 5</a>. This is the column that
+  sets us free, because it's the only part we can change.</p>
+
+  <h3>A worked example (made up)</h3>
+  <table>
+    <tr><th>Resentful at</th><th>What happened</th><th>Threatened</th><th>My part</th></tr>
+    <tr><td>My old boss, Dana</td><td>Passed me over for promotion and gave it to someone newer.</td>
+      <td>Self-esteem, pride, ambitions, money</td>
+      <td><b>Selfish:</b> I wanted the title more than the work. <b>Dishonest:</b> I told people I was "the obvious choice" but I'd been late a lot.
+      <b>Self-seeking:</b> I wanted recognition. <b>Afraid:</b> that I'm not good enough. <b>Next time:</b> ask for feedback, own my lateness.</td></tr>
+  </table>
+
+  <h2 id="affects">4. What each resentment threatens</h2>
+  <p>Resentment usually means something we care about felt under attack. Tick any that apply:</p>
+  <dl>
+    <dt>Self-esteem</dt><dd>How I see myself. "They made me feel stupid / worthless."</dd>
+    <dt>Pride</dt><dd>How I want others to see me. "They embarrassed me in front of people."</dd>
+    <dt>Ambitions</dt><dd>What I want to happen or get. "They got in the way of my plans."</dd>
+    <dt>Security</dt><dd>My sense of safety: home, health, job, stability.</dd>
+    <dt>Relationships</dt><dd>My connections with friends, family and community.</dd>
+    <dt>Sex life</dt><dd>Intimacy, romance, being wanted, or being faithful to.</dd>
+    <dt>Money</dt><dd>Income, savings, possessions, financial standing.</dd>
+  </dl>
+
+  <h2 id="mypart">5. Finding my part</h2>
+  <p>For each resentment, honestly ask:</p>
+  <table>
+    <tr><th>Where was I…</th><th>Ask yourself</th></tr>
+    <tr><td><b>Selfish?</b></td><td>Where did I put my wants or comfort ahead of others? What did I want that I didn't get?</td></tr>
+    <tr><td><b>Dishonest?</b></td><td>Did I lie, exaggerate, leave things out, or pretend? Am I being honest about it even now?</td></tr>
+    <tr><td><b>Self-seeking?</b></td><td>What was I trying to get: approval, control, being right, being taken care of?</td></tr>
+    <tr><td><b>Afraid?</b></td><td>What was I scared of losing, or of people finding out?</td></tr>
+  </table>
+  <div class="note"><b>Important:</b> if someone harmed you (abuse, violence, betrayal), "my part" does <b>not</b> mean it was your fault.
+  It may simply be what you've been carrying since, like isolating, or not letting anyone close. Talk these through gently with your sponsor,
+  and consider a counselor too.</div>
+
+  <h2 id="fears">6. Part two: Fears</h2>
+  <p>Fear runs through most of our resentments. List your fears down the first column, then for each ask:</p>
+  <ul>
+    <li><b>Why do I have this fear?</b> Where did it start? What keeps it going?</li>
+    <li><b>What have I been relying on instead?</b> My own will, money, a person, control, drinking?</li>
+    <li><b>What does it threaten?</b> Same boxes as resentments.</li>
+    <li><b>What could I do or trust instead?</b> An action, a phone call, a prayer, a change in attitude.</li>
+  </ul>
+  <p>Common fears people find:</p>
+  <div class="chips"><span>Being alone</span><span>Rejection</span><span>Failure</span><span>Success</span><span>Not having enough money</span>
+    <span>Losing my job</span><span>Being found out</span><span>Conflict</span><span>Getting sick or dying</span><span>Being judged</span>
+    <span>Losing control</span><span>Intimacy</span><span>Change</span><span>Drinking again</span></div>
+  <table>
+    <tr><th>Afraid of</th><th>Why</th><th>Relying on</th><th>Instead</th></tr>
+    <tr><td>Being alone</td><td>Grew up moving a lot; relationships ended when I drank.</td><td>Keeping people pleased; staying in bad situations.</td>
+      <td>Call one person a day; go early to my home group; let people see the real me.</td></tr>
+  </table>
+
+  <h2 id="rel">7. Part three: Relationships</h2>
+  <p>This is often called the sex-conduct inventory. It's about how we've treated people in close and intimate relationships, not about
+  shame. For each relationship that comes to mind, ask:</p>
+  <ul>
+    <li>Whom did I hurt, and how?</li>
+    <li>Where was I selfish, dishonest or inconsiderate?</li>
+    <li>Did I cause jealousy, suspicion or bitterness?</li>
+    <li>Where was I at fault? What should I have done instead?</li>
+  </ul>
+  <p>Then write down what you want your relationships to look like going forward: honest, kind, mutual. This becomes a goal to grow toward,
+  not a rule to beat yourself with.</p>
+
+  <h2 id="harms">8. The harms list</h2>
+  <p>As you write, names will come up of people you've harmed. Add them to the <b>People I've harmed</b> tab. Don't plan amends yet; that's
+  Steps 8 and 9, with your sponsor. For now, just keep the list.</p>
+
+  <h2 id="patterns">9. Looking for patterns</h2>
+  <p>When the columns are done, read down column 4. Most people notice the same few things showing up again and again, such as needing to be
+  right, people-pleasing, dishonesty, fear of abandonment. These are the defects of character we'll bring to Steps 6 and 7.</p>
+  <p>Also write down your <b>strengths and assets</b>: kindness, humor, loyalty, willingness, the fact that you're doing this at all.
+  A fair inventory counts both.</p>
+
+  <h2 id="stuck">10. When you get stuck</h2>
+  <dl>
+    <dt>"It's too much. I don't know where to start."</dt><dd>Write five names. Stop. Tomorrow, five more. Momentum beats perfection.</dd>
+    <dt>"I can't remember a lot."</dt><dd>Go decade by decade, or by places you lived, schools, jobs, relationships. Memories come back as you write.</dd>
+    <dt>"I keep rewriting the story to prove I was right."</dt><dd>Keep column 2 to one or two sentences. The point isn't who was right.</dd>
+    <dt>"I'm afraid someone will read it."</dt><dd>Keep it locked, password-protected, or with your sponsor. You can shred it after the 5th Step if you like.</dd>
+    <dt>"I feel awful about myself."</dt><dd>That's common. Call your sponsor, go to a meeting, and remember: we're looking at the past so it stops running the present.</dd>
+    <dt>"Did I do it right?"</dt><dd>If you were honest and thorough, yes. Your sponsor will help fill in the rest during the 5th Step.</dd>
+  </dl>
+
+  <h2 id="next">11. After you finish</h2>
+  <p>Set a time with your sponsor (or another person you trust) for the <b>5th Step</b>: admitting to God, to ourselves and to another
+  human being the exact nature of our wrongs. Many people feel a real sense of relief afterward. Bring your inventory, your patterns and
+  your list of assets.</p>
+
+  <h2 id="care">12. Taking care of yourself</h2>
+  <div class="note care">Inventory work can bring up hard memories. If you feel like drinking, or feel unsafe, reach out right away:
+  call the <b>Chicago AA 24-hour line, (312) 346-1475</b>, your sponsor, or someone from your group. If you are in crisis or thinking about
+  harming yourself, call or text <b>988</b> (Suicide &amp; Crisis Lifeline), any time.</div>
+
+  <div class="toolbar">
+    <a class="btn" href="fourth-step-worksheet.xlsx" download>Download the worksheet (Excel)</a>
+    <button class="btn ghost" onclick="print()">Print or save as PDF</button>
+  </div>
+</main>
+<footer>
+  Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services or CASO.<br>
+  This guide is a plain-language summary of a common approach and isn't official AA literature. Your sponsor and the Big Book come first.
+</footer>
+</body>
+</html>
