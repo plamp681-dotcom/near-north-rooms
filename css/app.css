@@ -1735,3 +1735,12 @@ html.calm .onair i { opacity: 1; }
   .app.mapfull .stage { grid-template-columns: 0 1fr; }
   .app.mapfull .pinmode { left: 0; }
 }
+
+/* "+ N online" button in the list header (online meetings are hidden until turned on) */
+.show-online {
+  font: inherit; color: var(--blue); background: none; border: 1px solid rgba(65, 182, 230, .45);
+  border-radius: 999px; padding: 1px 9px; cursor: pointer; letter-spacing: inherit;
+}
+.show-online:hover, .show-online:focus-visible { background: rgba(65, 182, 230, .14); outline: none; }
+.fhint { margin: -2px 0 8px; font-size: 13px; color: var(--muted, #a9b0c2); }
+.fhint b { color: var(--blue); font-weight: 600; }

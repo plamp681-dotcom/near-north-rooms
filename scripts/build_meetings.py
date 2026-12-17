@@ -81,7 +81,11 @@ def main():
             continue
         if "TC" in (m.get("types") or []):
             continue
-        if in_area(m) or (not args.no_online and is_online(m) and m.get("attendance_option") != "in_person"):
+        if m.get("attendance_option") == "inactive":
+            continue
+        # In person or hybrid: only inside the area. Online-only: from anywhere (unless --no-online).
+        online_only = m.get("attendance_option") == "online" or (is_online(m) and m.get("attendance_option") not in ("in_person", "hybrid"))
+        if in_area(m) or (online_only and not args.no_online):
             kept.append({k: m[k] for k in KEEP if k in m and m[k] not in (None, "")})
 
     if not kept:

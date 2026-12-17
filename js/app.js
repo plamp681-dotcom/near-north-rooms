@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=51";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=51";
+import { CONFIG } from "./config.js?v=52";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=52";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=51";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=51";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=51";
-import { renderMenu } from "./extras.js?v=51";
-import { openSuggest } from "./suggest.js?v=51";
-import { addToCalendarLinks } from "./calendar.js?v=51";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=51";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=51";
-import { openSuggestEvent } from "./suggest-event.js?v=51";
-import { startWeather } from "./weather.js?v=51";
-import { startQuotes } from "./quotes.js?v=51";
-import { addBasemap } from "./basemap.js?v=51";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=51";
+} from "./time.js?v=52";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=52";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=52";
+import { renderMenu } from "./extras.js?v=52";
+import { openSuggest } from "./suggest.js?v=52";
+import { addToCalendarLinks } from "./calendar.js?v=52";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=52";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=52";
+import { openSuggestEvent } from "./suggest-event.js?v=52";
+import { startWeather } from "./weather.js?v=52";
+import { startQuotes } from "./quotes.js?v=52";
+import { addBasemap } from "./basemap.js?v=52";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=52";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -78,9 +78,12 @@ function matchWhen(m, o) {
   }
 }
 
-function matches(m, o) {
+function matches(m, o, allowOnline = false) {
   const f = S.f;
   if (!matchWhen(m, o)) return false;
+  // Online-only meetings are hidden until someone picks "Online" under How to attend
+  // (there are far more of them than in-person rooms, and they'd bury the neighborhood list).
+  if (!f.attend.size && m.attendance === "online" && !allowOnline) return false;
   if (f.attend.size) {
     const a = m.attendance;
     const ok = (f.attend.has("in_person") && (a === "in_person" || a === "hybrid")) ||
@@ -118,11 +121,14 @@ function activeFilterCount() {
 function compute() {
   S.now = chicagoNow();
   const res = [];
+  let hidden = 0;
   for (const m of S.all) {
     const o = occurrence(m, S.now);
     m.o = o;
     if (matches(m, o)) res.push(m);
+    else if (m.attendance === "online" && !S.f.attend.size && matches(m, o, true)) hidden++;
   }
+  S.hiddenOnline = hidden;
   res.sort((a, b) => a.o.until - b.o.until || a.name.localeCompare(b.name));
   S.results = res;
 }
@@ -325,7 +331,8 @@ function renderBoard(tick = false) {
 
   const inPerson = new Set(list.filter(m => m.placeKey).map(m => m.placeKey)).size;
   const online = list.filter(m => m.attendance === "online").length;
-  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}</span>`;
+  const hid = S.hiddenOnline || 0;
+  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}${hid ? ` · <button type="button" class="show-online" data-show-online>+ ${hid} online</button>` : ""}</span>`;
 }
 
 // ── Fellowship & Events / Service ────────────────────────────────────────
@@ -417,6 +424,13 @@ function renderGlances() {
     <span class="glance__n">${within} more within 2 hrs</span><span class="glance__s">See what's starting soon ›</span>`;
 }
 $("#glanceNext").addEventListener("click", e => { const id = e.currentTarget.dataset.id; if (id) openMeeting(id); });
+// "+ N online" in the list header: turns on online meetings (same as picking Online in Filters).
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-show-online]")) return;
+  S.f.attend = new Set(["in_person", "online"]);
+  renderFilters(); refresh();
+  toast("Showing online meetings too. Turn them off under Filters → How to attend.");
+});
 $("#glanceSoon").addEventListener("click", () => { S.f.when = "soon"; renderWhen(); refresh(); showBoard(); });
 
 function refresh({ tick = false } = {}) {
@@ -492,6 +506,7 @@ function renderFilters() {
     </section>
     <section class="fgroup">
       <h3>How to attend</h3>
+      ${f.attend.size ? "" : `<p class="fhint">Online-only meetings are hidden. Pick <b>Online</b> to see them.</p>`}
       <div class="chips">
         ${[["in_person", "In person"], ["online", "Online"], ["hybrid", "Hybrid"]].map(([c, l]) => `<button class="chip" data-set="attend" data-code="${c}" aria-pressed="${f.attend.has(c)}">${l}</button>`).join("")}
       </div>
