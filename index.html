@@ -8,12 +8,16 @@
   <meta name="theme-color" content="#0d0b08">
   <meta name="color-scheme" content="dark light">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>/* Animations: the visitor's own choice in the menu wins; otherwise follow the device's "reduce motion" setting. */
+    (function () { var m = localStorage.getItem("nnr.motion"); var calm = m ? m === "calm" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (calm) document.documentElement.classList.add("calm"); })();</script>
+
   <link rel="icon" href="icons/star.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=21">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -181,6 +185,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=20"></script>
+  <script type="module" src="js/app.js?v=21"></script>
 </body>
 </html>

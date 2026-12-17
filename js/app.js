@@ -10,14 +10,14 @@ import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky } from "./scenery.js";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes } from "./scenery.js";
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
 import { startWeather } from "./weather.js";
 import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js";
 
 const $ = s => document.querySelector(s);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
 const isDesktop = () => matchMedia("(min-width: 900px)").matches;
 
 // ── State ────────────────────────────────────────────────────────────────
@@ -831,8 +831,9 @@ async function boot() {
   const intro = $("#intro");
   const stopIntroSky = livingSky(intro, { clouds: 9, cloudScale: 1.8 });
   const stopIntroStars = floatingStars(intro, { count: 70, maxSize: 8 });
-  intro.append(makeSkyline({ cls: "skyline skyline--intro", maxWindows: 320 }), makeTrain("train train--intro"));
-  $(".sign").prepend(makeSkyline());
+  intro.append(makePlanes("planes planes--intro"), makeSkyline({ cls: "skyline skyline--intro", maxWindows: 320 }), makeTrain("train train--intro"));
+  const headerSkyline = makeSkyline();
+  $(".sign").prepend(makePlanes(), headerSkyline);
   livingSky($(".sign"), { clouds: 6, cloudScale: .55 });
   $(".stripes").append(makeTrain());
   floatingStars($("#boardEmpty"), { count: 14, maxSize: 6, speed: .6 });
@@ -865,6 +866,10 @@ async function boot() {
   setTimeout(() => {
     $("#intro").classList.add("done");
     setTimeout(() => { stopIntroStars(); stopIntroSky(); }, 900);
+    if (reduceMotion && !localStorage.getItem("nnr.motion") && !localStorage.getItem("nnr.motionNote")) {
+      localStorage.setItem("nnr.motionNote", "1");
+      setTimeout(() => toast("Animations are paused because this device asks for less motion. Turn them on in the menu ☰.", 7000), 1200);
+    }
     sessionStorage.setItem("nnr.intro", "1");
     fitArea(false);
     refresh();

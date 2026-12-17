@@ -23,7 +23,7 @@ export function closePanel(instant = false) {
   const done = () => { el.hidden = true; el.classList.remove("closing"); };
   scrim().hidden = true;
   if (opener?.setAttribute) opener.setAttribute("aria-expanded", "false");
-  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) done();
+  if (instant || document.documentElement.classList.contains("calm")) done();
   else { el.classList.add("closing"); setTimeout(done, 280); }
   opener?.focus?.({ preventScroll: true });
   openId = null;

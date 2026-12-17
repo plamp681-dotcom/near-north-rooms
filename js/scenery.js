@@ -4,7 +4,7 @@
 
 import { chicagoNow } from "./time.js";
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
 // Preview another time of day: add ?sky=HH:MM to the address (e.g. ?sky=19:30).
 const FORCE_MIN = (() => { const m = new URLSearchParams(location.search).get("sky")?.match(/^(\d{1,2}):(\d{2})$/); return m ? +m[1] * 60 + +m[2] : null; })();
@@ -308,4 +308,19 @@ export function livingSky(host, { clouds = 7, cloudScale = 1 } = {}) {
   const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
   document.addEventListener("visibilitychange", vis);
   return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", vis); cv.remove(); };
+}
+
+// ── Planes on approach, with blinking navigation lights ─────────────────
+export function makePlanes(cls = "planes") {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.setAttribute("aria-hidden", "true");
+  const plane = `<svg viewBox="0 0 48 16" width="48" height="16">
+      <path class="pl-body" d="M2 8.6c0-.9 1-1.6 2.4-1.6h30l6.8-4.6h2.6l-3.4 4.6h3.2c1.6 0 3 .7 3 1.6s-1.4 1.4-3 1.4H4.4C3 10 2 9.5 2 8.6z"/>
+      <path class="pl-wing" d="M18 9.2l9.5 5.6h3l-4.8-5.6z"/>
+      <path class="pl-wing" d="M20 7.2l6-4.2h2.4l-2.8 4.2z" opacity=".7"/>
+      <circle class="pl-red" cx="28.5" cy="14.2" r="1"/><circle class="pl-strobe" cx="44.6" cy="3" r="1"/>
+    </svg>`;
+  el.innerHTML = `<i class="plane plane--a">${plane}</i><i class="plane plane--b">${plane}</i>`;
+  return el;
 }

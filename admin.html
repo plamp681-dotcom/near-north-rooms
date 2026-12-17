@@ -7,8 +7,12 @@
   <title>Admin · Near North Rooms</title>
   <meta name="theme-color" content="#0d0b08">
   <link rel="icon" href="icons/star.svg" type="image/svg+xml">
+  <script>/* Animations: the visitor's own choice in the menu wins; otherwise follow the device's "reduce motion" setting. */
+    (function () { var m = localStorage.getItem("nnr.motion"); var calm = m ? m === "calm" : matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (calm) document.documentElement.classList.add("calm"); })();</script>
+
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=21">
   <link rel="stylesheet" href="css/admin.css?v=18">
 </head>
 <body class="admin">
@@ -27,6 +31,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="scrim" id="scrim" hidden></div>
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/admin.js?v=18"></script>
+  <script type="module" src="js/admin.js?v=21"></script>
 </body>
 </html>

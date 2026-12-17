@@ -89,6 +89,17 @@ export function renderMenu(el, S) {
         : `<p>In your browser's menu, choose <b>Install app</b> or <b>Add to Home screen</b>. It works offline with the last schedule it loaded.</p>`}
     </div>` : ""}
 
+    <div class="card">
+      <h3>Animations</h3>
+      <div class="seg" id="motionSeg">
+        <button data-motion="full" aria-pressed="${!document.documentElement.classList.contains("calm")}">On</button>
+        <button data-motion="calm" aria-pressed="${document.documentElement.classList.contains("calm")}">Calm</button>
+      </div>
+      <p class="small">${localStorage.getItem("nnr.motion") ? "Saved on this device." : matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "This device asks for less motion, so animations start in Calm. Tap On to see the skyline, train, clouds and stars move."
+        : "Calm turns off the moving skyline, train, clouds, stars and blinking lights."}</p>
+    </div>
+
     <div class="card legend legend--card">${legendHTML()}</div>
 
     <div class="card">
@@ -108,6 +119,12 @@ export function renderMenu(el, S) {
       <p class="small">Meeting data: ${S.demo ? "<b>demo data for testing</b>" : `Chicago Area Service Office list${updated ? `, updated ${esc(updated)}` : ""}`}, plus meetings added by the community. Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services or CASO.</p>
     </div>`;
 
+  el.querySelector("#motionSeg").addEventListener("click", e => {
+    const b = e.target.closest("[data-motion]"); if (!b) return;
+    localStorage.setItem("nnr.motion", b.dataset.motion);
+    sessionStorage.removeItem("nnr.intro");
+    location.reload();
+  });
   el.querySelector("#soberDate")?.addEventListener("change", e => {
     if (!e.target.value) return;
     localStorage.setItem("nnr.sober", e.target.value);
