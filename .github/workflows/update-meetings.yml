@@ -30,6 +30,6 @@ jobs:
         run: |
           git config user.name "meeting-list-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/meetings.json data/meta.json
+          git add data/meetings.json data/meta.json data/first-seen.json
           git diff --cached --quiet || git commit -m "Update meeting list"
           git push

@@ -87,6 +87,21 @@ def main():
     if not kept:
         sys.exit("No meetings matched the area; leaving existing data alone.")
 
+    # First-seen dates: the very first import is the baseline (nothing marked new); after that,
+    # any meeting the feed hasn't had before gets today's date, which the app shows as NEW for 30 days.
+    seen_path = ROOT / "data" / "first-seen.json"
+    seen = json.loads(seen_path.read_text(encoding="utf-8")) if seen_path.exists() else None
+    baseline = seen is None
+    seen = seen or {}
+    today = datetime.now(timezone.utc).date().isoformat()
+    for m in kept:
+        key = f"{m.get('slug') or m.get('name')}|{m.get('day')}|{m.get('time')}"
+        if key not in seen:
+            seen[key] = "baseline" if baseline else today
+        if seen[key] != "baseline":
+            m["nnr_added"] = seen[key]
+    seen_path.write_text(json.dumps(seen, indent=0, sort_keys=True), encoding="utf-8")
+
     kept.sort(key=lambda m: (str(m.get("day")), m.get("time", ""), m.get("name", "")))
     (ROOT / "data" / "meetings.json").write_text(json.dumps(kept, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (ROOT / "data" / "meta.json").write_text(json.dumps({

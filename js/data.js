@@ -1,6 +1,11 @@
 // Loads meetings (Meeting Guide JSON format) and normalises them.
 import { CONFIG, publicHeaders } from "./config.js";
 
+// A meeting counts as NEW for this many days after it first appears in the app.
+export const NEW_DAYS = 30;
+const DEMO_NEW = new Set(["demo-7", "demo-23", "demo-60"]);   // a few demo meetings shown as new, for previewing
+export const isNew = m => !!m.addedAt && (Date.now() - new Date(m.addedAt).getTime()) < NEW_DAYS * 864e5;
+
 const inArea = (lat, lng) => {
   const a = CONFIG.area, pad = 0.004;
   return lat <= a.north + pad && lat >= a.south - pad && lng >= a.west - pad && lng <= a.east + pad;
@@ -45,6 +50,9 @@ function normalise(raw, source) {
       conferencePhone: raw.conference_phone || "",
       community: source === "community",
       url: raw.url || "",
+      // When it first appeared in the app: approval date for community meetings, first nightly sighting for CASO ones.
+      addedAt: raw.nnr_added || (source === "community" ? raw.created_at : null) ||
+               (source === "demo" && DEMO_NEW.has(raw.slug) ? new Date(Date.now() - 3 * 864e5).toISOString() : null),
     });
   }
   return out;

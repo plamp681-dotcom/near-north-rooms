@@ -1,6 +1,6 @@
 // Near North Rooms — main app.
 import { CONFIG } from "./config.js";
-import { loadMeetings, groupByPlace } from "./data.js";
+import { loadMeetings, groupByPlace, isNew } from "./data.js";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
@@ -25,7 +25,7 @@ const DEFAULT_FILTERS = () => ({
   when: "today", date: "", days: new Set(), from: 0, to: 24,
   attend: new Set(), open: "any",
   formats: new Set(), groups: new Set(), langs: new Set(), access: new Set(),
-  favs: false, community: false, q: "",
+  favs: false, community: false, fresh: false, q: "",
 });
 const S = {
   all: [], places: new Map(), demo: false, meta: null,
@@ -98,6 +98,7 @@ function matches(m, o) {
   for (const a of f.access) if (!m.types.includes(a)) return false;
   if (f.favs && !S.favs.has(m.id)) return false;
   if (f.community && !m.community) return false;
+  if (f.fresh && !isNew(m)) return false;
   if (f.q) {
     const hay = `${m.name} ${m.location} ${m.address} ${m.notes} ${m.region} ${m.types.map(t => LABEL[t] || "").join(" ")}`.toLowerCase();
     if (!f.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
@@ -109,7 +110,7 @@ function activeFilterCount() {
   const f = S.f;
   return (f.from > 0 || f.to < 24 ? 1 : 0) + f.attend.size + (f.open !== "any" ? 1 : 0) + f.formats.size +
     f.groups.size + f.langs.size + f.access.size + (f.favs ? 1 : 0) + (f.community ? 1 : 0) +
-    (f.when === "week" ? f.days.size : 0);
+    (f.when === "week" ? f.days.size : 0) + (f.fresh ? 1 : 0);
 }
 
 function compute() {
@@ -192,11 +193,12 @@ function renderMarkers() {
     if (!list) { if (mk) mk.remove(); continue; }
     const status = placeStatus(list);
     const community = list.some(m => m.community);
-    const sig = `${status}|${list.length}|${community}|${key === sel}`;
+    const fresh = list.some(isNew);
+    const sig = `${status}|${list.length}|${community}|${fresh}|${key === sel}`;
     const delay = firstMarkers && !reduceMotion ? Math.min(i++ * 12, 900) : 0;
     const html = `<div class="stn stn--${status}${community ? " stn--community" : ""}${key === sel ? " stn--sel" : ""}" style="--d:${delay}ms">
         <span class="stn__ring"></span><span class="stn__ring"></span><span class="stn__dot"></span>
-        ${list.length > 1 ? `<b class="stn__n">${list.length}</b>` : ""}</div>`;
+        ${list.length > 1 ? `<b class="stn__n">${list.length}</b>` : ""}${fresh ? `<i class="stn__new">NEW</i>` : ""}</div>`;
     const size = status === "live" ? 30 : 26;
     const icon = L.divIcon({ className: "stn-icon", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
     if (!mk) {
@@ -261,6 +263,7 @@ function tagsHTML(m, max = 4) {
   else if (m.types.includes("C")) t.push(`<span class="tag tag--closed" title="Closed: for anyone who wants to stop drinking">${DOOR.C}Closed</span>`);
   if (m.attendance === "online") t.push(`<span class="tag tag--online">Online</span>`);
   if (m.attendance === "hybrid") t.push(`<span class="tag tag--online">Hybrid</span>`);
+  if (isNew(m)) t.unshift(`<span class="tag tag--new" title="Added in the last 30 days">New</span>`);
   if (m.community) t.push(`<span class="tag tag--community">Community-added</span>`);
   for (const code of m.types) {
     if (["O", "C", "ONL", "X"].includes(code) || !LABEL[code]) continue;
@@ -470,6 +473,7 @@ function renderFilters() {
     <section class="fgroup">
       <h3>More</h3>
       <label class="toggle">Only my saved meetings <input type="checkbox" id="fFavs" ${f.favs ? "checked" : ""}></label>
+      <label class="toggle">Only new meetings (last 30 days) <input type="checkbox" id="fNew" ${f.fresh ? "checked" : ""}></label>
       <label class="toggle">Only community-added <input type="checkbox" id="fComm" ${f.community ? "checked" : ""}></label>
     </section>`;
   paintRange();
@@ -512,6 +516,7 @@ filterBody.addEventListener("input", e => {
   }
   else if (e.target.id === "fFavs") f.favs = e.target.checked;
   else if (e.target.id === "fComm") f.community = e.target.checked;
+  else if (e.target.id === "fNew") f.fresh = e.target.checked;
   else return;
   refresh(); updateApplyLabel();
 });
@@ -649,6 +654,7 @@ function openMeeting(id, { fromHash = false } = {}) {
     </div>
     <div class="plate" style="--lc:${primaryLine(m.types)}">
       <div class="plate__when"><span>${esc(dayLabel(m.o.daysAhead, m.day))} · ${fmtTime(start)}</span><span class="plate__eta${m.o.live ? " live" : ""}">${esc(etaLine)}</span></div>
+      ${isNew(m) ? `<span class="plate__new">New · added ${esc(new Date(m.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</span>` : ""}
       <h2 class="plate__name">${esc(m.name)}</h2>
       <div class="plate__place">${esc(m.attendance === "online" ? "Online meeting" : m.location || m.address)}</div>
     </div>

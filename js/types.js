@@ -107,6 +107,7 @@ export function legendHTML() {
       <li><i class="lg-dot lg-dot--gray"></i><span><b>Gray</b> Another day</span></li>
       <li><i class="lg-dot lg-dot--gold"></i><span><b>Green ring</b> Added by the community</span></li>
       <li><i class="lg-num">3</i><span><b>Number</b> How many meetings meet at that place</span></li>
+      <li><span class="tag tag--new lg-tag">New</span><span>Added in the last 30 days</span></li>
     </ul>
     <h3>Countdown on the right</h3>
     <ul class="lg-list">
