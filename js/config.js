@@ -18,7 +18,7 @@ export const CONFIG = {
   timeZone: "America/Chicago",
 
   // Service area: Fullerton (N) – Madison (S), Damen (W) – the lake (E).
-  area: { north: 41.9255, south: 41.8815, west: -87.6775, east: -87.6080 },
+  area: { north: 41.9255, south: 41.8815, west: -87.6775, east: -87.6005 },   // east edge reaches Navy Pier
   center: [41.9035, -87.6415],
 };
 

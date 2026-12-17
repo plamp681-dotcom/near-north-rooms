@@ -14,7 +14,7 @@ export async function loadCards(includeDemo) {
   let rows = [];
   if (live()) {
     try {
-      const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/sponsor_cards?select=${COLS}&order=created_at.desc`, { headers: publicHeaders() });
+      const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/sponsor_cards?select=${COLS}&order=id.desc`, { headers: publicHeaders() });
       if (r.ok) rows = await r.json();
     } catch { /* offline */ }
   }

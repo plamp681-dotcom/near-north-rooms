@@ -324,3 +324,53 @@ export function makePlanes(cls = "planes") {
   el.innerHTML = `<i class="plane plane--a">${plane}</i><i class="plane plane--b">${plane}</i>`;
   return el;
 }
+
+
+// ── Map decorations: lake glow, landmarks, neighbourhood names ───────────
+export function addLakeGlow(map, L, east) {
+  // Kept well off the shore (and clear of Navy Pier's base and the water plant) so it only lights open water.
+  const poly = [
+    [41.9270, east + 0.01], [41.9265, -87.6255], [41.9150, -87.6222], [41.9050, -87.6203], [41.8990, -87.6160],
+    [41.8988, -87.6032], [41.8882, -87.6032], [41.8882, -87.6128], [41.8800, -87.6142], [41.8800, east + 0.01],
+  ];
+  L.polygon(poly, { stroke: false, fillColor: "#3fb6c9", fillOpacity: 1, className: "lake-glow", interactive: false }).addTo(map);
+  L.polygon(poly, { stroke: false, fillColor: "#f1d08f", fillOpacity: 1, className: "lake-glint", interactive: false }).addTo(map);
+}
+
+const LANDMARKS = [
+  { name: "Navy Pier", lat: 41.8917, lng: -87.6051, icon: "wheel" },
+  { name: "Water Tower", lat: 41.8972, lng: -87.6245, icon: "tower" },
+  { name: "Hancock", lat: 41.8988, lng: -87.6229, icon: "hancock", dx: 14 },
+  { name: "Wrigley Bldg", lat: 41.8892, lng: -87.6247, icon: "clock" },
+  { name: "Merchandise Mart", lat: 41.8885, lng: -87.6354, icon: "mart" },
+  { name: "Lincoln Park Zoo", lat: 41.9211, lng: -87.6340, icon: "tree" },
+];
+const LM_SVG = {
+  wheel: `<g class="lm-wheel"><circle cx="12" cy="11" r="8"/>${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M12 11L${(12 + 8 * Math.cos(a)).toFixed(1)} ${(11 + 8 * Math.sin(a)).toFixed(1)}"/><circle class="lm-car" cx="${(12 + 8 * Math.cos(a)).toFixed(1)}" cy="${(11 + 8 * Math.sin(a)).toFixed(1)}" r="1.3"/>`; }).join("")}</g><path d="M8 23l4-12 4 12"/>`,
+  tower: `<path d="M9 23V12l1-2V6l2-3 2 3v4l1 2v11zM7 23h10M12 3V1"/>`,
+  hancock: `<path d="M8 23L9.5 5h5L16 23zM10.5 5V1M13.5 5V1M9 9l6 4M15 9l-6 4M8.7 14l6.6 4M15.3 14l-6.6 4"/>`,
+  clock: `<path d="M5 23V13h4V7l3-3 3 3v6h4v10zM12 11v0"/><circle cx="12" cy="10" r="1.6"/>`,
+  mart: `<path d="M3 23V9h18v14M3 13h18M3 17h18M7 9V6h10v3"/>`,
+  tree: `<path d="M12 23v-6M12 17c-4 0-6-2.5-6-5.5S8.5 6 12 3c3.5 3 6 5.5 6 8.5S16 17 12 17z"/>`,
+};
+export function addLandmarks(map, L) {
+  for (const l of LANDMARKS) {
+    const html = `<div class="lm"><svg viewBox="0 0 24 24" aria-hidden="true">${LM_SVG[l.icon]}</svg><span>${l.name}</span></div>`;
+    L.marker([l.lat, l.lng], { icon: L.divIcon({ className: "lm-icon", html, iconSize: [24, 24], iconAnchor: [12, 22] }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map);
+  }
+}
+
+const HOODS = [
+  ["Lincoln Park", 41.9225, -87.6455], ["Old Town", 41.9110, -87.6380], ["Gold Coast", 41.9045, -87.6290],
+  ["Streeterville", 41.8935, -87.6185], ["River North", 41.8920, -87.6335], ["Goose Island", 41.9035, -87.6555],
+  ["West Town", 41.8960, -87.6700], ["Wicker Park", 41.9095, -87.6745], ["Fulton Market", 41.8868, -87.6505],
+  ["West Loop", 41.8830, -87.6600], ["The Loop", 41.8830, -87.6295], ["Lake Michigan", 41.9080, -87.6120],
+];
+export function addNeighborhoods(map, L) {
+  const layer = L.layerGroup().addTo(map);
+  for (const [name, lat, lng] of HOODS) {
+    L.marker([lat, lng], { icon: L.divIcon({ className: `hood${name === "Lake Michigan" ? " hood--lake" : ""}`, html: `<span>${name}</span>`, iconSize: [160, 20], iconAnchor: [80, 10] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(layer);
+  }
+  const fit = () => { const z = map.getZoom(); map.getContainer().classList.toggle("hoods-off", z >= 16.5); };
+  map.on("zoomend", fit); fit();
+}

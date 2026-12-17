@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-AREA = dict(north=41.9255, south=41.8815, west=-87.6775, east=-87.6080)
+AREA = dict(north=41.9255, south=41.8815, west=-87.6775, east=-87.6005)
 PAD = 0.004
 
 KEEP = ["name", "slug", "day", "time", "end_time", "types", "notes", "conference_url", "conference_url_notes",

@@ -10,7 +10,7 @@ import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes } from "./scenery.js";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods } from "./scenery.js";
 import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
 import { openSuggestEvent } from "./suggest-event.js";
 import { startWeather } from "./weather.js";
@@ -156,7 +156,10 @@ function initMap() {
     renderer: L.svg({ padding: 2 }) }).addTo(map);
   L.polygon(area, { color: "#d9b36c", weight: 1.5, opacity: .6, fill: false, className: "area-edge", interactive: false }).addTo(map);
 
+  addLakeGlow(map, L, a.east);
   addLakeWaves(map, L, a.east);
+  addNeighborhoods(map, L);
+  addLandmarks(map, L);
 
   // Long-press (touch) or right-click (desktop) to add a meeting right there.
   map.on("contextmenu", e => startPinMode(e.latlng));
