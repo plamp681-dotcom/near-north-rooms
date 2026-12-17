@@ -1,8 +1,8 @@
 // "Add an event" / "Add a service opportunity" form. Goes to the approval queue (events table).
-import { CONFIG, publicHeaders } from "./config.js?v=39";
-import { chicagoNow, dateAhead, isoDate } from "./time.js?v=39";
-import { openPanel, closePanel, esc, toast } from "./ui.js?v=39";
-import { EVENT_CATEGORIES, SERVICE_CATEGORIES } from "./events.js?v=39";
+import { CONFIG, publicHeaders } from "./config.js?v=40";
+import { chicagoNow, dateAhead, isoDate } from "./time.js?v=40";
+import { openPanel, closePanel, esc, toast } from "./ui.js?v=40";
+import { EVENT_CATEGORIES, SERVICE_CATEGORIES } from "./events.js?v=40";
 
 let D = null;
 const blank = kind => ({

@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=39";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=39";
+import { CONFIG } from "./config.js?v=40";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=40";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=39";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=39";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=39";
-import { renderMenu } from "./extras.js?v=39";
-import { openSuggest } from "./suggest.js?v=39";
-import { addToCalendarLinks } from "./calendar.js?v=39";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=39";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=39";
-import { openSuggestEvent } from "./suggest-event.js?v=39";
-import { startWeather } from "./weather.js?v=39";
-import { startQuotes } from "./quotes.js?v=39";
-import { addBasemap } from "./basemap.js?v=39";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=39";
+} from "./time.js?v=40";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=40";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=40";
+import { renderMenu } from "./extras.js?v=40";
+import { openSuggest } from "./suggest.js?v=40";
+import { addToCalendarLinks } from "./calendar.js?v=40";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=40";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=40";
+import { openSuggestEvent } from "./suggest-event.js?v=40";
+import { startWeather } from "./weather.js?v=40";
+import { startQuotes } from "./quotes.js?v=40";
+import { addBasemap } from "./basemap.js?v=40";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=40";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -288,7 +288,8 @@ function rowHTML(m, i, tick) {
   const flip = tick && S.lastEta.has(m.id) && S.lastEta.get(m.id) !== key;
   S.lastEta.set(m.id, key);
   const where = m.attendance === "online" ? "Online meeting" : [m.location, m.region].filter(Boolean).join(" · ");
-  return `<li class="row" tabindex="0" data-id="${esc(m.id)}" style="--lc:${primaryLine(m.types)};${tick ? "animation:none" : `--d:${Math.min(i * 28, 600)}ms`}">
+  const state = m.o.live ? " row--live" : m.o.until <= 120 ? " row--soon" : "";
+  return `<li class="row${state}" tabindex="0" data-id="${esc(m.id)}" style="--lc:${primaryLine(m.types)};${tick ? "animation:none" : `--d:${Math.min(i * 28, 600)}ms`}">
     <span class="row__line"></span>
     <div class="row__main">
       <div class="row__name">${esc(m.name)}${S.favs.has(m.id) ? `<span class="row__fav" aria-label="Saved">★</span>` : ""}</div>
@@ -316,7 +317,7 @@ function renderBoard(tick = false) {
   let lastGroup = null;
   list.slice(0, LIMIT).forEach((m, i) => {
     const g = m.o.live ? "Happening now" : dayLabel(m.o.daysAhead, m.day);
-    if (g !== lastGroup) { html += `<li class="board__day">${esc(g)}</li>`; lastGroup = g; }
+    if (g !== lastGroup) { html += `<li class="board__day"><span>${esc(g)}</span></li>`; lastGroup = g; }
     html += rowHTML(m, i, tick);
   });
   if (list.length > LIMIT) html += `<li class="board__day">+ ${list.length - LIMIT} more — narrow the filters to see them</li>`;
