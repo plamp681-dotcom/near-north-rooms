@@ -127,18 +127,22 @@ function initMap() {
   const bounds = L.latLngBounds([a.south, a.west], [a.north, a.east]);
   map = L.map("map", {
     zoomControl: false, attributionControl: true, minZoom: 12, maxZoom: 19,
-    maxBounds: bounds.pad(0.9), zoomSnap: 0.25, tap: true,
+    // Slack around the area (extra to the south) so the bottom sheet never hides part of it.
+    maxBounds: L.latLngBounds([a.south - 0.07, a.west - 0.03], [a.north + 0.03, a.east + 0.03]),
+    maxBoundsViscosity: 1, zoomSnap: 0.25, tap: true,
   });
   map.fitBounds(bounds, { padding: [10, 10] });
+  window.nnrMap = map;   // handy for debugging in the console
   tiles = L.tileLayer(TILE_URL, {
-    maxZoom: 19, className: "tiles",
+    maxZoom: 19, className: "tiles", bounds: bounds.pad(0.02),   // only load the neighborhood
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
   // Dim everything outside the service area.
   const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
   const area = [[a.south, a.west], [a.south, a.east], [a.north, a.east], [a.north, a.west]];
-  L.polygon([world, area], { stroke: false, fillColor: "#000", fillOpacity: 0.38, interactive: false }).addTo(map);
+  // Everything outside the service area is blanked out, so the map is only the neighborhood.
+  L.polygon([world, area], { stroke: false, fillOpacity: 1, className: "outside-mask", interactive: false }).addTo(map);
   L.polygon(area, { color: "#b3ddf2", weight: 1.5, opacity: .55, fill: false, className: "area-edge", interactive: false }).addTo(map);
 
   // Long-press (touch) or right-click (desktop) to add a meeting right there.
@@ -194,11 +198,22 @@ function renderMarkers() {
   firstMarkers = false;
 }
 
+const PEEK = 230;
 // Keep the area clear of the add button (top) and the bottom sheet (phones).
 function areaPadding() {
   if (isDesktop()) return { paddingTopLeft: [8, 64], paddingBottomRight: [8, 8] };
-  const covered = Math.max(0, sheet.parentElement.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top);
+  // The sheet's resting "peek" height (see --peek in app.css); measuring it can catch it mid-animation.
+  const covered = sheet.dataset.state === "peek" ? PEEK
+    : Math.max(0, sheet.parentElement.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top);
   return { paddingTopLeft: [6, 60], paddingBottomRight: [6, Math.min(covered, 260) + 6] };
+}
+
+// Don't allow zooming out past the point where the whole area fills the screen.
+function lockZoomToArea() {
+  const a = CONFIG.area, pad = areaPadding();
+  const z = map.getBoundsZoom([[a.south, a.west], [a.north, a.east]], false,
+    L.point(pad.paddingTopLeft).add(pad.paddingBottomRight));
+  map.setMinZoom(Math.floor(z * 4) / 4);
 }
 
 function fitArea() {
@@ -744,6 +759,7 @@ async function boot() {
     map.invalidateSize();
     const a = CONFIG.area;
     map.fitBounds([[a.south, a.west], [a.north, a.east]], { ...areaPadding(), animate: false });
+    lockZoomToArea();
     refresh();
     const h = location.hash.match(/^#m=(.+)$/);
     if (h) openMeeting(decodeURIComponent(h[1]), { fromHash: true });
@@ -751,7 +767,20 @@ async function boot() {
 
   setInterval(() => { paintClock(); refresh({ tick: true }); }, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { paintClock(); refresh({ tick: true }); } });
-  window.addEventListener("resize", () => map.invalidateSize());
+  // Refit whenever the map's box changes size (layout settling, rotating a phone, resizing a window),
+  // unless the person has already moved the map themselves.
+  let userMoved = false;
+  map.on("dragstart", () => { userMoved = true; });
+  map.getContainer().addEventListener("wheel", () => { userMoved = true; }, { passive: true });
+  map.getContainer().addEventListener("touchstart", e => { if (e.touches.length > 1) userMoved = true; }, { passive: true });
+  new ResizeObserver(() => {
+    map.invalidateSize();
+    if (!userMoved && S.view.kind === "board") {
+      const a = CONFIG.area;
+      map.fitBounds([[a.south, a.west], [a.north, a.east]], { ...areaPadding(), animate: false });
+    }
+    lockZoomToArea();
+  }).observe(map.getContainer());
 
   if (CONFIG.goatcounter) {
     const s = document.createElement("script");

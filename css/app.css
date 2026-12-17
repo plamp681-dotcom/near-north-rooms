@@ -324,8 +324,9 @@ a { color: var(--blue); }
 .route-line { stroke-dasharray: 2 10; stroke-linecap: round; animation: march 1s linear infinite; }
 @keyframes march { to { stroke-dashoffset: -12; } }
 
-/* Area outline */
+/* Area outline + solid background outside it */
 .area-edge { stroke-dasharray: 6 8; }
+.outside-mask { fill: var(--ink); }
 
 /* ── Bottom sheet ──────────────────────────────────────────────────────── */
 .sheet {
