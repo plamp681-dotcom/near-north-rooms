@@ -56,7 +56,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body {
   font-family: var(--font);
   background: var(--ink);
@@ -106,7 +106,7 @@ a { color: var(--blue); }
 @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ── App shell ─────────────────────────────────────────────────────────── */
-.app { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.app { position: fixed; inset: 0; overflow: hidden; display: grid; grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
 
 /* Station sign header */
 .sign {

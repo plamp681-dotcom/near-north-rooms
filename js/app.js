@@ -127,14 +127,12 @@ function initMap() {
   const bounds = L.latLngBounds([a.south, a.west], [a.north, a.east]);
   map = L.map("map", {
     zoomControl: false, attributionControl: true, minZoom: 12, maxZoom: 19,
-    // Slack around the area (extra to the south) so the bottom sheet never hides part of it.
-    maxBounds: L.latLngBounds([a.south - 0.07, a.west - 0.03], [a.north + 0.03, a.east + 0.03]),
     maxBoundsViscosity: 1, zoomSnap: 0.25, tap: true,
   });
-  map.fitBounds(bounds, { padding: [10, 10] });
+  map.setView(bounds.getCenter(), 14);
   window.nnrMap = map;   // handy for debugging in the console
   tiles = L.tileLayer(TILE_URL, {
-    maxZoom: 19, className: "tiles", bounds: bounds.pad(0.02),   // only load the neighborhood
+    maxZoom: 19, className: "tiles",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
@@ -142,7 +140,9 @@ function initMap() {
   const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
   const area = [[a.south, a.west], [a.south, a.east], [a.north, a.east], [a.north, a.west]];
   // Everything outside the service area is blanked out, so the map is only the neighborhood.
-  L.polygon([world, area], { stroke: false, fillOpacity: 1, className: "outside-mask", interactive: false }).addTo(map);
+  // (Mostly never seen: the map is locked to the area. It only shows under the phone list's slack.)
+  L.polygon([world, area], { stroke: false, fillOpacity: 1, className: "outside-mask", interactive: false,
+    renderer: L.svg({ padding: 2 }) }).addTo(map);
   L.polygon(area, { color: "#b3ddf2", weight: 1.5, opacity: .55, fill: false, className: "area-edge", interactive: false }).addTo(map);
 
   // Long-press (touch) or right-click (desktop) to add a meeting right there.
@@ -198,27 +198,31 @@ function renderMarkers() {
   firstMarkers = false;
 }
 
-const PEEK = 230;
-// Keep the area clear of the add button (top) and the bottom sheet (phones).
-function areaPadding() {
-  if (isDesktop()) return { paddingTopLeft: [8, 64], paddingBottomRight: [8, 8] };
-  // The sheet's resting "peek" height (see --peek in app.css); measuring it can catch it mid-animation.
-  const covered = sheet.dataset.state === "peek" ? PEEK
-    : Math.max(0, sheet.parentElement.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top);
-  return { paddingTopLeft: [6, 60], paddingBottomRight: [6, Math.min(covered, 260) + 6] };
-}
+const PEEK = 230;   // the phone list's resting height (keep in sync with .sheet in app.css)
 
-// Don't allow zooming out past the point where the whole area fills the screen.
-function lockZoomToArea() {
-  const a = CONFIG.area, pad = areaPadding();
-  const z = map.getBoundsZoom([[a.south, a.west], [a.north, a.east]], false,
-    L.point(pad.paddingTopLeft).add(pad.paddingBottomRight));
-  map.setMinZoom(Math.floor(z * 4) / 4);
-}
-
-function fitArea() {
+/*
+ * The map always FILLS the screen with the neighborhood, edge to edge, and can't be
+ * zoomed out or panned past it, so nothing outside the area ever shows.
+ * On phones the list covers the bottom, so the map may scroll that much further south
+ * for the southern edge (Madison St) to come up above the list.
+ */
+function frameArea() {
   const a = CONFIG.area;
-  map.flyToBounds([[a.south, a.west], [a.north, a.east]], { ...areaPadding(), duration: reduceMotion ? 0 : 0.8 });
+  const area = L.latLngBounds([a.south, a.west], [a.north, a.east]);
+  map.invalidateSize();
+  map.setMaxBounds(null);
+  const z = map.getBoundsZoom(area, true);          // smallest zoom where the area covers the whole map
+  map.setMinZoom(z);
+  let south = a.south;
+  if (!isDesktop()) south = map.unproject(map.project([a.south, a.west], z).add([0, PEEK]), z).lat;
+  const limits = L.latLngBounds([south, a.west], [a.north, a.east]);
+  map.setMaxBounds(limits);
+  return { z, limits };
+}
+
+function fitArea(animate = true) {
+  const { z, limits } = frameArea();
+  map.setView(limits.getCenter(), z, { animate: animate && !reduceMotion });
 }
 
 // ── ETA text (CTA arrival board style) ───────────────────────────────────
@@ -343,7 +347,9 @@ $("#whenChips").addEventListener("click", e => {
   }
   S.f.when = id;
   renderWhen(); refresh(); showBoard();
-  b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+  // Scroll only the chip row (scrollIntoView could shift the whole page sideways).
+  const row = $("#whenChips"), r = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+  if (r.left < rr.left || r.right > rr.right) row.scrollBy({ left: r.left - rr.left - 12, behavior: reduceMotion ? "auto" : "smooth" });
 });
 
 // ── Filters panel ────────────────────────────────────────────────────────
@@ -763,10 +769,7 @@ async function boot() {
   setTimeout(() => {
     $("#intro").classList.add("done");
     sessionStorage.setItem("nnr.intro", "1");
-    map.invalidateSize();
-    const a = CONFIG.area;
-    map.fitBounds([[a.south, a.west], [a.north, a.east]], { ...areaPadding(), animate: false });
-    lockZoomToArea();
+    fitArea(false);
     refresh();
     const h = location.hash.match(/^#m=(.+)$/);
     if (h) openMeeting(decodeURIComponent(h[1]), { fromHash: true });
@@ -781,12 +784,8 @@ async function boot() {
   map.getContainer().addEventListener("wheel", () => { userMoved = true; }, { passive: true });
   map.getContainer().addEventListener("touchstart", e => { if (e.touches.length > 1) userMoved = true; }, { passive: true });
   new ResizeObserver(() => {
-    map.invalidateSize();
-    if (!userMoved && S.view.kind === "board") {
-      const a = CONFIG.area;
-      map.fitBounds([[a.south, a.west], [a.north, a.east]], { ...areaPadding(), animate: false });
-    }
-    lockZoomToArea();
+    if (!userMoved && S.view.kind === "board") fitArea(false);
+    else map.panInsideBounds(frameArea().limits, { animate: false });
   }).observe(map.getContainer());
 
   if (CONFIG.goatcounter) {
