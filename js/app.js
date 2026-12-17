@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=46";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=46";
+import { CONFIG } from "./config.js?v=47";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=47";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=46";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=46";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=46";
-import { renderMenu } from "./extras.js?v=46";
-import { openSuggest } from "./suggest.js?v=46";
-import { addToCalendarLinks } from "./calendar.js?v=46";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=46";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=46";
-import { openSuggestEvent } from "./suggest-event.js?v=46";
-import { startWeather } from "./weather.js?v=46";
-import { startQuotes } from "./quotes.js?v=46";
-import { addBasemap } from "./basemap.js?v=46";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=46";
+} from "./time.js?v=47";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=47";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=47";
+import { renderMenu } from "./extras.js?v=47";
+import { openSuggest } from "./suggest.js?v=47";
+import { addToCalendarLinks } from "./calendar.js?v=47";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=47";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=47";
+import { openSuggestEvent } from "./suggest-event.js?v=47";
+import { startWeather } from "./weather.js?v=47";
+import { startQuotes } from "./quotes.js?v=47";
+import { addBasemap } from "./basemap.js?v=47";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=47";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -846,6 +846,28 @@ $("#pinOnline").addEventListener("click", () => { endPinMode(); addType === "mee
 $("#pinConfirm").addEventListener("click", () => { const c = pinCenter(); endPinMode(); addType === "meeting" ? openSuggest({ latlng: c }) : openSuggestEvent({ kind: addType, latlng: c }); });
 
 // ── Clock, sky, ticking ──────────────────────────────────────────────────
+/* "Live" badge next to the title. It only says Live when it's true:
+   real meeting data, loaded while online. Demo data says Demo; no
+   connection says Offline (the list is the copy saved on the device). */
+function startOnAir() {
+  const el = $("#onAir");
+  if (!el) return;
+  const loadedAt = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  const paint = () => {
+    const state = !navigator.onLine ? "offline" : S.demo ? "demo" : "live";
+    el.dataset.state = state;
+    el.querySelector("b").textContent = state === "live" ? "Live" : state === "demo" ? "Demo" : "Offline";
+    el.title = state === "live" ? `Up to date — meeting list loaded ${loadedAt}`
+      : state === "demo" ? "Showing demo meetings until the real list is connected"
+      : "No connection — showing the list saved on this device";
+    el.setAttribute("aria-label", el.title);
+    el.hidden = false;
+  };
+  paint();
+  addEventListener("online", paint);
+  addEventListener("offline", paint);
+}
+
 function paintClock() {
   const n = chicagoNow();
   $("#clock").textContent = `${DAY_SHORT[n.day].toUpperCase()} ${fmtTime(n.min).replace(" ", "")} CHI`;
@@ -895,6 +917,7 @@ async function boot() {
     loadCards(demo).then(cards => { S.cards = cards; if (S.section === "sponsors") refresh(); });
     $("#demoBanner").hidden = !demo;
     if (demo) map.invalidateSize();
+    startOnAir();
   } catch (err) {
     console.error(err);
     toast("Couldn't load meetings. Check your connection.");

@@ -1684,3 +1684,43 @@ html.calm .skyline .beam, html.calm .skyline .crown { animation: none; }
   .glance--soon .glance__s { color: var(--gold-hi); }
   .missing-row .missing { flex: 0 0 auto; }
 }
+
+/* ── "Live" badge beside the title ─────────────────────────────── */
+.onair {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; margin-left: 4px;
+  height: 22px; padding: 0 9px 0 7px; border-radius: 3px;
+  font: 700 10.5px/1 var(--sans, system-ui, sans-serif); letter-spacing: .2em; text-transform: uppercase;
+  color: #ffd9dc; background: rgba(120, 10, 22, .55); border: 1px solid #ff4d5e;
+  box-shadow: 0 0 10px rgba(255, 59, 74, .55), inset 0 0 8px rgba(255, 59, 74, .35);
+  text-shadow: 0 0 6px rgba(255, 90, 104, .9);
+  animation: onairGlow 2.6s ease-in-out infinite;
+  cursor: default; user-select: none;
+}
+.onair b { font-weight: 700; padding-top: 1px; }
+.onair i {
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: #ff3b4a; box-shadow: 0 0 6px #ff3b4a, 0 0 12px rgba(255, 59, 74, .8);
+  animation: onairDot 1.3s ease-in-out infinite;
+}
+@keyframes onairGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 59, 74, .45), inset 0 0 6px rgba(255, 59, 74, .3); }
+  50% { box-shadow: 0 0 16px rgba(255, 59, 74, .85), inset 0 0 10px rgba(255, 59, 74, .5); }
+}
+@keyframes onairDot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.onair[data-state="demo"] {
+  color: var(--gold-hi, #f1d08f); background: rgba(40, 30, 10, .55); border-color: rgba(217, 179, 108, .7);
+  box-shadow: 0 0 8px rgba(217, 179, 108, .3); text-shadow: 0 0 5px rgba(241, 208, 143, .6); animation: none;
+}
+.onair[data-state="demo"] i { background: #d9b36c; box-shadow: 0 0 6px #d9b36c; animation-duration: 2.4s; }
+.onair[data-state="offline"] {
+  color: #b9c2d6; background: rgba(20, 28, 46, .7); border-color: #4a5878; box-shadow: none; text-shadow: none; animation: none;
+}
+.onair[data-state="offline"] i { background: #7d8aa6; box-shadow: none; animation: none; }
+html.calm .onair i { opacity: 1; }
+@media (max-width: 560px) {
+  .onair { height: 20px; padding: 0 6px; gap: 5px; font-size: 9.5px; letter-spacing: .12em; margin-left: 0; }
+}
+@media (max-width: 400px) {   /* tight phones: just the glowing dot */
+  .onair { width: 20px; padding: 0; justify-content: center; }
+  .onair b { display: none; }
+}

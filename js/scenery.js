@@ -2,7 +2,7 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
-import { chicagoNow } from "./time.js?v=46";
+import { chicagoNow } from "./time.js?v=47";
 
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
