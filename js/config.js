@@ -5,8 +5,8 @@
 export const CONFIG = {
   // Supabase project (for "Add a meeting" suggestions and approved community meetings).
   // Leave empty until the project is set up; the app then says submissions open soon.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://brrcqurljpyvaxzhcoot.supabase.co",
+  supabaseAnonKey: "sb_publishable_GY0BO94TpxwTqF-aJy9EgA_8n_VRZJq",
 
   // Cookieless visit counts. Set to your GoatCounter code, e.g. "nearnorthrooms"
   // (counts go to https://nearnorthrooms.goatcounter.com). Empty = no counting.
