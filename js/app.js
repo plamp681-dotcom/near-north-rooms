@@ -11,6 +11,8 @@ import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
 import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky } from "./scenery.js";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js";
+import { openSuggestEvent } from "./suggest-event.js";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,7 +30,9 @@ const S = {
   f: DEFAULT_FILTERS(),
   favs: new Set(JSON.parse(localStorage.getItem("nnr.favs") || "[]")),
   now: chicagoNow(),
-  view: { kind: "board" },        // board | place | meeting
+  view: { kind: "board" },        // board | place | meeting | event
+  section: "meetings",            // meetings | events | service
+  events: [],
   me: null,
   results: [],
   lastEta: new Map(),
@@ -165,6 +169,12 @@ function placeStatus(list) {
 }
 
 function renderMarkers() {
+  if (S.section !== "meetings") {
+    for (const mk of markers.values()) mk.remove();
+    renderPins(map, L, sectionItems(), openEvent, S.view.kind === "event" ? S.view.id : null);
+    return;
+  }
+  clearPins();
   const byPlace = new Map();
   for (const m of S.results) {
     if (!m.placeKey) continue;
@@ -202,7 +212,7 @@ function renderMarkers() {
   firstMarkers = false;
 }
 
-const PEEK = 280;   // the phone list's resting height (keep in sync with .sheet in app.css)
+const PEEK_FRACTION = 0.56;   // the phone list's resting height, as a share of the map (keep in sync with .sheet in app.css)
 
 /*
  * The map always FILLS the screen with the neighborhood, edge to edge, and can't be
@@ -218,7 +228,7 @@ function frameArea() {
   const z = map.getBoundsZoom(area, true);          // smallest zoom where the area covers the whole map
   map.setMinZoom(z);
   let south = a.south;
-  if (!isDesktop()) south = map.unproject(map.project([a.south, a.west], z).add([0, PEEK]), z).lat;
+  if (!isDesktop()) south = map.unproject(map.project([a.south, a.west], z).add([0, map.getSize().y * PEEK_FRACTION]), z).lat;
   const limits = L.latLngBounds([south, a.west], [a.north, a.east]);
   map.setMaxBounds(limits);
   return { z, limits };
@@ -277,6 +287,7 @@ function rowHTML(m, i, tick) {
 const LIMIT = 250;
 function renderBoard(tick = false) {
   const board = $("#board");
+  if (S.section !== "meetings") return renderEventsBoard();
   const list = S.results;
   const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", d1: "Tomorrow", week: "This week" };
   for (let n = 2; n <= 6; n++) titles[`d${n}`] = DAY_NAMES[(S.now.day + n) % 7];
@@ -297,6 +308,56 @@ function renderBoard(tick = false) {
   const inPerson = new Set(list.filter(m => m.placeKey).map(m => m.placeKey)).size;
   const online = list.filter(m => m.attendance === "online").length;
   $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}</span>`;
+}
+
+// ── Fellowship & Events / Service ────────────────────────────────────────
+const sectionItems = () => itemsFor(S.events, S.section, S.f.q);
+function renderEventsBoard() {
+  const board = $("#board"), sec = SECTIONS[S.section], items = sectionItems();
+  $("#boardTitle").textContent = sec.title;
+  board.innerHTML = listHTML(items, S.section);
+  board.hidden = !items.length;
+  const empty = $("#boardEmpty");
+  empty.hidden = items.length > 0;
+  empty.querySelector(".board__empty-title").textContent = S.section === "service" ? "No service opportunities listed yet." : "No upcoming events listed yet.";
+  empty.querySelector(".board__empty-title + p").textContent = "This is brand new, so the list is just getting started.";
+  empty.querySelector(".board__empty-cta").textContent = `Know of one? Add it.`;
+  const mapped = items.filter(e => e.lat != null && e.attendance !== "online").length;
+  $("#hudCount").innerHTML = `<b>${items.length}</b> ${S.section === "service" ? "opening" : "event"}${items.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${mapped}</b> on the map</span>`;
+}
+function setSection(sec) {
+  S.section = sec;
+  $("#app").dataset.section = sec;
+  document.querySelectorAll(".sections [data-section]").forEach(b => b.setAttribute("aria-selected", b.dataset.section === sec));
+  const s = SECTIONS[sec];
+  $("#missingAsk").textContent = s.ask || "Know a meeting that isn't here?";
+  $("#missingSub").textContent = s.sub || "Lots of rooms aren't on any list yet.";
+  $("#addBtn span:last-child").textContent = sec === "meetings" ? "Add a meeting" : sec === "events" ? "Add an event" : "Add service";
+  $("#search").placeholder = sec === "meetings" ? "Search name, place, notes" : "Search title, group, place";
+  showBoard(); refresh();
+}
+document.querySelector(".sections").addEventListener("click", e => {
+  const b = e.target.closest("[data-section]");
+  if (b && b.dataset.section !== S.section) setSection(b.dataset.section);
+});
+
+function openEvent(id) {
+  const e = S.events.find(x => x.id === id);
+  if (!e) return;
+  S.view = { kind: "event", id };
+  $("#boardView").hidden = true; detail.hidden = false;
+  detail.innerHTML = detailHTML(e, { backIcon, directionsBtn, icons: ICON });
+  detail.querySelector("#evCalBtn")?.addEventListener("click", () => {
+    const box = detail.querySelector("#evCal"); box.hidden = !box.hidden; if (!box.hidden) box.innerHTML = calendarLinks(e);
+  });
+  detail.querySelector("#evShareBtn").addEventListener("click", async () => {
+    const url = `${location.origin}${location.pathname}#e=${encodeURIComponent(e.id)}`;
+    try { if (navigator.share) await navigator.share({ title: e.title, url }); else { await navigator.clipboard.writeText(url); toast("Link copied"); } } catch { /* cancelled */ }
+  });
+  history.replaceState(null, "", `#e=${encodeURIComponent(e.id)}`);
+  renderMarkers();
+  if (e.lat != null && e.attendance !== "online") focusPlace({ lat: e.lat, lng: e.lng }); else clearRoute();
+  if (!isDesktop()) setSheet("half");
 }
 
 function refresh({ tick = false } = {}) {
@@ -530,6 +591,7 @@ const ICON = {
   phone: `<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>`,
   cal: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>`,
   share: `<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`,
+  link: `<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>`,
   star: `<svg viewBox="0 0 24 24" width="24" height="24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`,
 };
 
@@ -624,6 +686,7 @@ function openMeeting(id, { fromHash = false } = {}) {
 
 detail.addEventListener("click", e => {
   if (e.target.closest("[data-back]")) {
+    if (S.view.kind === "event") { showBoard(); return; }
     if (S.view.kind === "meeting" && S.view.placeKey && S.results.filter(x => x.placeKey === S.view.placeKey).length > 1) openPlace(S.view.placeKey);
     else showBoard();
     return;
@@ -631,8 +694,9 @@ detail.addEventListener("click", e => {
   const row = e.target.closest(".row");
   if (row) openMeeting(row.dataset.id);
 });
-$("#board").addEventListener("click", e => { const r = e.target.closest(".row"); if (r) openMeeting(r.dataset.id); });
-$("#board").addEventListener("keydown", e => { if (e.key === "Enter") { const r = e.target.closest(".row"); if (r) openMeeting(r.dataset.id); } });
+const openRow = r => r.dataset.ev ? openEvent(r.dataset.ev) : openMeeting(r.dataset.id);
+$("#board").addEventListener("click", e => { const r = e.target.closest(".row"); if (r) openRow(r); });
+$("#board").addEventListener("keydown", e => { if (e.key === "Enter") { const r = e.target.closest(".row"); if (r) openRow(r); } });
 detail.addEventListener("keydown", e => { if (e.key === "Enter") { const r = e.target.closest(".row"); if (r) openMeeting(r.dataset.id); } });
 
 function focusPlace(p) {
@@ -641,7 +705,7 @@ function focusPlace(p) {
   if (isDesktop()) map.flyTo([p.lat, p.lng], z, { duration: reduceMotion ? 0 : 0.7 });
   else {
     // keep the station above the half-open sheet
-    const pt = map.project([p.lat, p.lng], z).add([0, map.getSize().y * 0.22]);
+    const pt = map.project([p.lat, p.lng], z).add([0, map.getSize().y * 0.37]);   // middle of the strip above a 74% sheet
     map.flyTo(map.unproject(pt, z), z, { duration: reduceMotion ? 0 : 0.7 });
   }
   drawRoute(p);
@@ -688,7 +752,9 @@ $("#locateBtn").addEventListener("click", () => {
 $("#fitBtn").addEventListener("click", fitArea);
 
 // ── Add a meeting: pin mode ──────────────────────────────────────────────
-function startPinMode(latlng) {
+let addType = "meeting";
+function startPinMode(latlng, type) {
+  addType = type || (S.section === "meetings" ? "meeting" : S.section === "events" ? "event" : "service");
   closePanel();
   $("#app").classList.add("pinning");
   $("#pinMode").hidden = false;
@@ -704,8 +770,8 @@ function pinCenter() {
 $("#addBtn").addEventListener("click", () => startPinMode());
 document.addEventListener("click", e => { if (e.target.closest('[data-action="add"]')) startPinMode(); });
 $("#pinCancel").addEventListener("click", endPinMode);
-$("#pinOnline").addEventListener("click", () => { endPinMode(); openSuggest({ online: true }); });
-$("#pinConfirm").addEventListener("click", () => { const c = pinCenter(); endPinMode(); openSuggest({ latlng: c }); });
+$("#pinOnline").addEventListener("click", () => { endPinMode(); addType === "meeting" ? openSuggest({ online: true }) : openSuggestEvent({ kind: addType, online: true }); });
+$("#pinConfirm").addEventListener("click", () => { const c = pinCenter(); endPinMode(); addType === "meeting" ? openSuggest({ latlng: c }) : openSuggestEvent({ kind: addType, latlng: c }); });
 
 // ── Clock, sky, ticking ──────────────────────────────────────────────────
 function paintClock() {
@@ -750,6 +816,7 @@ async function boot() {
     const { meetings, demo, meta } = await loadMeetings();
     S.all = meetings; S.demo = demo; S.meta = meta;
     S.places = groupByPlace(meetings);
+    loadEvents(demo).then(ev => { S.events = ev; if (S.section !== "meetings") refresh(); openFromHash(); });
     $("#demoBanner").hidden = !demo;
     if (demo) map.invalidateSize();
   } catch (err) {
@@ -769,8 +836,7 @@ async function boot() {
     sessionStorage.setItem("nnr.intro", "1");
     fitArea(false);
     refresh();
-    const h = location.hash.match(/^#m=(.+)$/);
-    if (h) openMeeting(decodeURIComponent(h[1]), { fromHash: true });
+    openFromHash();
   }, wait);
 
   setInterval(() => { paintClock(); refresh({ tick: true }); }, 30000);
@@ -800,5 +866,19 @@ async function boot() {
 }
 
 window.addEventListener("nnr:data-changed", () => refresh());
-window.addEventListener("nnr:pin", e => startPinMode(e.detail ? L.latLng(e.detail.lat, e.detail.lng) : null));
+let hashDone = false;
+function openFromHash() {
+  if (hashDone) return;
+  const m = location.hash.match(/^#m=(.+)$/), ev = location.hash.match(/^#e=(.+)$/);
+  if (m) { hashDone = true; openMeeting(decodeURIComponent(m[1]), { fromHash: true }); }
+  else if (ev) {
+    const id = decodeURIComponent(ev[1]), e = S.events.find(x => x.id === id);
+    if (e) { hashDone = true; setSection(e.kind === "service" ? "service" : "events"); openEvent(id); }
+  } else hashDone = true;
+}
+window.addEventListener("nnr:pin", e => {
+  const d = e.detail || {};
+  const ll = d.latlng || (d.lat != null ? d : null);
+  startPinMode(ll ? L.latLng(ll.lat, ll.lng) : null, d.type || "meeting");
+});
 boot();

@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=13">
+  <link rel="stylesheet" href="css/app.css?v=14">
 </head>
 <body>
   <!-- Intro: the star spins in, the stripes draw across, then the map. -->
@@ -32,7 +32,7 @@
     </defs>
   </svg>
 
-  <div class="app" id="app">
+  <div class="app" id="app" data-section="meetings">
     <!-- ── Station sign ─────────────────────────────── -->
     <header class="sign">
       <div class="sign__row">
@@ -103,6 +103,11 @@
       <section class="sheet" id="sheet" data-state="peek" aria-label="Meetings">
         <button class="sheet__grip" id="sheetGrip" aria-label="Expand list"><i></i></button>
         <div class="sheet__view" id="boardView">
+          <nav class="sections" role="tablist" aria-label="Sections">
+            <button role="tab" data-section="meetings" aria-selected="true">Meetings</button>
+            <button role="tab" data-section="events" aria-selected="false"><span class="long">Fellowship &amp; </span>Events</button>
+            <button role="tab" data-section="service" aria-selected="false">Service<span class="long"> Work</span></button>
+          </nav>
           <div class="board__head">
             <h2 class="board__title"><span class="live-dot" aria-hidden="true"></span><span id="boardTitle">Next up</span></h2>
             <button class="btn-key" id="keyBtn" aria-expanded="false" aria-controls="legend">Key</button>
@@ -114,7 +119,7 @@
           <!-- Ask, clearly, for missing meetings -->
           <button class="missing" data-action="add" id="missingBar">
             <span class="beacon-light" aria-hidden="true"><i></i></span>
-            <span class="missing__text"><b>Know a meeting that isn't here?</b><span>Lots of rooms aren't on any list yet.</span></span>
+            <span class="missing__text"><b id="missingAsk">Know a meeting that isn't here?</b><span id="missingSub">Lots of rooms aren't on any list yet.</span></span>
             <span class="missing__cta">Add it
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
           </button>
@@ -174,6 +179,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script type="module" src="js/app.js?v=13"></script>
+  <script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

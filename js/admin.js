@@ -74,10 +74,18 @@ async function renderTabs() {
       <button class="chip" data-tab="published" aria-pressed="${tab === "published"}">Published</button>
       <button class="chip" data-tab="history" aria-pressed="${tab === "history"}">Reviewed</button>
       <button class="chip" data-tab="new" aria-pressed="${tab === "new"}">+ Add directly</button>
+      <button class="chip" data-tab="events" aria-pressed="${tab === "events"}">Events &amp; service</button>
     </div><div id="list"><p class="small">Loading…</p></div>`;
   document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; renderTabs(); } });
   const list = document.getElementById("list");
   try {
+    if (tab === "events") {
+      const rows = await api("events?select=*&order=status.desc,starts_on.asc.nullsfirst");
+      list.innerHTML = rows.length ? "" : empty("No events or service opportunities yet.");
+      list.prepend(newEventButton());
+      for (const r of rows.filter(r => r.status !== "rejected")) list.append(eventCard(r));
+      return;
+    }
     if (tab === "queue") {
       const rows = await api("suggestions?status=eq.pending&order=created_at.asc");
       document.getElementById("qCount").textContent = rows.length || "";
@@ -219,6 +227,96 @@ function editor(m, onSave, saveLabel, onReject, rejectLabel = "Reject") {
     const err = f.querySelector(".err");
     if (!data.days.length) return err.textContent = "Pick at least one day.";
     if (data.attendance_option !== "online" && (data.latitude == null || data.longitude == null)) return err.textContent = "In-person meetings need a location.";
+    try { await onSave(data); } catch (ex) { err.textContent = ex.message; }
+  });
+  return f;
+}
+
+// ── Events & service opportunities ──────────────────────────────────────
+function newEventButton() {
+  const b = document.createElement("button");
+  b.className = "btn ghost"; b.style.margin = "0 0 12px"; b.textContent = "+ Add an event or service opportunity";
+  b.addEventListener("click", () => {
+    b.replaceWith(eventEditor({ kind: "event", attendance: "in_person" }, async data => {
+      await api("events", { method: "POST", body: { ...data, status: "approved", reviewed_at: new Date().toISOString() }, prefer: "return=minimal" });
+      toast("Published"); renderTabs();
+    }, "Publish"));
+  });
+  return b;
+}
+
+function eventCard(r) {
+  const el = document.createElement("article");
+  el.className = "q";
+  const pending = r.status === "pending";
+  el.innerHTML = `<div class="q__head" tabindex="0"><span class="q__line" style="--lc:${pending ? "var(--red)" : "var(--gold)"}"></span>
+      <div><div class="q__title">${esc(r.title)}</div>
+        <div class="q__meta">${r.kind === "service" ? "Service" : "Event"} · ${esc(r.starts_on || "Ongoing")}${r.start_time ? ` · ${fmtTime(r.start_time)}` : ""} · ${esc(r.attendance === "online" ? "Online" : r.location || r.address || "Pinned")}</div></div>
+      <div class="q__when"><span class="tag ${pending ? "" : "tag--open"}">${pending ? "waiting" : "live"}</span></div></div>
+    <div class="q__body" hidden></div>`;
+  const body = el.querySelector(".q__body");
+  el.querySelector(".q__head").addEventListener("click", () => {
+    body.hidden = !body.hidden;
+    if (body.hidden || body.childElementCount) return;
+    if (r.contact_email) body.insertAdjacentHTML("beforeend", `<p class="small">Contact (private): <a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a></p>`);
+    body.append(eventEditor(r, async data => {
+      await api(`events?id=eq.${r.id}`, { method: "PATCH", body: { ...data, status: "approved", reviewed_at: new Date().toISOString() }, prefer: "return=minimal" });
+      toast(pending ? "Approved and published" : "Saved"); renderTabs();
+    }, pending ? "Approve & publish" : "Save changes", async () => {
+      if (pending) await api(`events?id=eq.${r.id}`, { method: "PATCH", body: { status: "rejected", reviewed_at: new Date().toISOString() }, prefer: "return=minimal" });
+      else { if (!confirm(`Remove "${r.title}" from the app? This can't be undone.`)) return; await api(`events?id=eq.${r.id}`, { method: "DELETE" }); }
+      toast(pending ? "Rejected" : "Removed"); el.remove();
+    }, pending ? "Reject" : "Remove"));
+  });
+  return el;
+}
+
+function eventEditor(r, onSave, saveLabel, onReject, rejectLabel = "Reject") {
+  const f = document.createElement("form");
+  const v = x => esc(x ?? "");
+  f.innerHTML = `
+    <label class="field"><span>Type</span><select name="kind"><option value="event" ${r.kind !== "service" ? "selected" : ""}>Event</option><option value="service" ${r.kind === "service" ? "selected" : ""}>Service opportunity</option></select></label>
+    <label class="field"><span>Title</span><input type="text" name="title" value="${v(r.title)}" maxlength="120" required></label>
+    <label class="field"><span>Kind / category</span><input type="text" name="category" value="${v(r.category)}" maxlength="40"></label>
+    <div class="two"><label class="field"><span>Date (blank = ongoing service)</span><input type="date" name="starts_on" value="${v(r.starts_on)}"></label>
+      <label class="field"><span>End date</span><input type="date" name="ends_on" value="${v(r.ends_on)}"></label></div>
+    <div class="two"><label class="field"><span>Starts</span><input type="time" name="start_time" value="${v(r.start_time)}"></label>
+      <label class="field"><span>Ends</span><input type="time" name="end_time" value="${v(r.end_time)}"></label></div>
+    <label class="field"><span>Attendance</span><select name="attendance">${["in_person", "hybrid", "online"].map(a => `<option value="${a}" ${r.attendance === a ? "selected" : ""}>${a.replace("_", " ")}</option>`).join("")}</select></label>
+    <label class="field"><span>Place name</span><input type="text" name="location" value="${v(r.location)}"></label>
+    <label class="field"><span>Address</span><input type="text" name="address" value="${v(r.address)}"></label>
+    <label class="field"><span>How to find it</span><input type="text" name="location_notes" value="${v(r.location_notes)}"></label>
+    <div class="q__map" ${r.latitude == null ? "hidden" : ""}></div>
+    <div class="two"><label class="field"><span>Latitude</span><input type="number" step="any" name="latitude" value="${r.latitude ?? ""}"></label>
+      <label class="field"><span>Longitude</span><input type="number" step="any" name="longitude" value="${r.longitude ?? ""}"></label></div>
+    <label class="field"><span>Online link</span><input type="url" name="conference_url" value="${v(r.conference_url)}"></label>
+    <label class="field"><span>Hosted by</span><input type="text" name="host" value="${v(r.host)}"></label>
+    <label class="field"><span>Cost</span><input type="text" name="cost" value="${v(r.cost)}"></label>
+    <label class="field"><span>How to help (service)</span><textarea name="how_to_help" maxlength="500">${v(r.how_to_help)}</textarea></label>
+    <label class="field"><span>Details (public)</span><textarea name="description" maxlength="2000">${v(r.description)}</textarea></label>
+    <label class="field"><span>Link</span><input type="url" name="link" value="${v(r.link)}"></label>
+    <p class="small err" style="color:var(--red-hi);font-weight:700"></p>
+    <div class="q__actions"><button class="btn red">${esc(saveLabel)}</button>${onReject ? `<button type="button" class="btn ghost" data-reject>${esc(rejectLabel)}</button>` : ""}</div>`;
+  f.addEventListener("click", e => { if (e.target.closest("[data-reject]")) onReject().catch(ex => toast(ex.message)); });
+  requestAnimationFrame(() => {
+    const box = f.querySelector(".q__map");
+    if (box.hidden) return;
+    const mp = L.map(box, { zoomControl: false, attributionControl: false }).setView([r.latitude, r.longitude], 17);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { className: "tiles", maxZoom: 19 }).addTo(mp);
+    const mk = L.marker([r.latitude, r.longitude], { draggable: true }).addTo(mp);
+    mk.on("dragend", () => { const p = mk.getLatLng(); f.elements.latitude.value = p.lat.toFixed(6); f.elements.longitude.value = p.lng.toFixed(6); });
+  });
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const g = n => f.elements[n].value.trim() || null;
+    const data = {};
+    for (const n of ["kind", "title", "category", "starts_on", "ends_on", "start_time", "end_time", "attendance", "location", "address", "location_notes", "conference_url", "host", "cost", "how_to_help", "description", "link"]) data[n] = g(n);
+    data.latitude = g("latitude") != null ? +g("latitude") : null;
+    data.longitude = g("longitude") != null ? +g("longitude") : null;
+    const err = f.querySelector(".err");
+    if (!data.title) return err.textContent = "Add a title.";
+    if (data.kind === "event" && (!data.starts_on || !data.start_time)) return err.textContent = "Events need a date and start time.";
+    if (data.attendance !== "online" && (data.latitude == null || data.longitude == null)) return err.textContent = "In-person items need a location.";
     try { await onSave(data); } catch (ex) { err.textContent = ex.message; }
   });
   return f;
