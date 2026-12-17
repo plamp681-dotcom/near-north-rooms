@@ -256,7 +256,7 @@ function etaText(m) {
 const etaHTML = (e, flip) =>
   `<span class="eta${e.cls ? " eta--" + e.cls : ""}${flip ? " flip" : ""}">${esc(e.main)}${e.unit ? `<small>${e.unit}</small>` : ""}</span><span class="eta__sub">${esc(e.sub)}</span>`;
 
-function tagsHTML(m, max = 4) {
+function tagsHTML(m, max = 3) {
   const t = [];
   if (m.o?.live) t.push(`<span class="tag tag--live">Live now</span>`);
   if (m.types.includes("O")) t.push(`<span class="tag tag--open" title="Open: anyone welcome">${DOOR.O}Open</span>`);
