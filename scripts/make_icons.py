@@ -8,9 +8,9 @@ import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "icons"
-BG = (11, 15, 20)
-RED = (232, 38, 58)
-BLUE = (179, 221, 242)
+BG = (13, 11, 8)
+RED = (224, 48, 63)
+BLUE = (217, 179, 108)   # brass gold rules
 
 
 def star_points(cx, cy, R, r):
@@ -92,7 +92,7 @@ for name, size, mask, rounded in [("icon-192.png", 192, False, True), ("icon-512
     print("wrote", name)
 
 (OUT / "star.svg").write_text(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0b0f14"/>'
-    '<polygon fill="#e8263a" points="50,14 59,34.4 81.2,31.9 68,50 81.2,68.1 59,65.6 50,86 41,65.6 18.8,68.1 32,50 18.8,31.9 41,34.4"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0d0b08"/>'
+    '<polygon fill="#e0303f" points="50,14 59,34.4 81.2,31.9 68,50 81.2,68.1 59,65.6 50,86 41,65.6 18.8,68.1 32,50 18.8,31.9 41,34.4"/></svg>',
     encoding="utf-8")
 print("wrote star.svg")

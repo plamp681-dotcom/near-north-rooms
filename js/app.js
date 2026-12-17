@@ -10,6 +10,7 @@ import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js";
 import { renderMenu } from "./extras.js";
 import { openSuggest } from "./suggest.js";
 import { addToCalendarLinks } from "./calendar.js";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves } from "./scenery.js";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,7 +144,9 @@ function initMap() {
   // (Mostly never seen: the map is locked to the area. It only shows under the phone list's slack.)
   L.polygon([world, area], { stroke: false, fillOpacity: 1, className: "outside-mask", interactive: false,
     renderer: L.svg({ padding: 2 }) }).addTo(map);
-  L.polygon(area, { color: "#b3ddf2", weight: 1.5, opacity: .55, fill: false, className: "area-edge", interactive: false }).addTo(map);
+  L.polygon(area, { color: "#d9b36c", weight: 1.5, opacity: .6, fill: false, className: "area-edge", interactive: false }).addTo(map);
+
+  addLakeWaves(map, L, a.east);
 
   // Long-press (touch) or right-click (desktop) to add a meeting right there.
   map.on("contextmenu", e => startPinMode(e.latlng));
@@ -248,7 +251,7 @@ function tagsHTML(m, max = 4) {
     if (["O", "C", "ONL", "X"].includes(code) || !LABEL[code]) continue;
     t.push(`<span class="tag">${formatIcon(code)}${esc(LABEL[code])}</span>`);
   }
-  if (m.types.includes("X")) t.push(`<span class="tag" title="Wheelchair access">♿</span>`);
+  if (m.types.includes("X")) t.push(`<span class="tag" title="Wheelchair access" aria-label="Wheelchair access"><svg class="wheel-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="2.6" r="1.3"/><path d="M8 4.8v4.4h3.6l1.6 3.6M8 7h3"/><path d="M5.6 7.4a4 4 0 1 0 5.6 4.6"/></svg></span>`);
   return t.slice(0, max).join("");
 }
 
@@ -682,7 +685,7 @@ function walking(me, p) {
 function drawRoute(p) {
   clearRoute();
   if (!S.me) return;
-  routeLine = L.polyline([[S.me.lat, S.me.lng], [p.lat, p.lng]], { color: "#41b6e6", weight: 4, opacity: .9, className: "route-line", interactive: false }).addTo(map);
+  routeLine = L.polyline([[S.me.lat, S.me.lng], [p.lat, p.lng]], { color: "#d9b36c", weight: 4, opacity: .9, className: "route-line", interactive: false }).addTo(map);
 }
 function clearRoute() { if (routeLine) { routeLine.remove(); routeLine = null; } }
 
@@ -734,7 +737,11 @@ function paintClock() {
 }
 
 // ── Menu ─────────────────────────────────────────────────────────────────
-$("#menuBtn").addEventListener("click", () => { renderMenu($("#menuBody"), S); openPanel("menu", $("#menuBtn")); });
+let menuStars = null;
+$("#menuBtn").addEventListener("click", () => {
+  renderMenu($("#menuBody"), S); openPanel("menu", $("#menuBtn"));
+  if (!menuStars) menuStars = floatingStars($("#menu"), { count: 22, maxSize: 6, speed: .5, colors: ["#d9b36c", "#f4ead4"] });
+});
 
 // ── Boot ─────────────────────────────────────────────────────────────────
 async function boot() {
@@ -743,6 +750,14 @@ async function boot() {
   const helpline = $("#helpline");
   helpline.href = `tel:${CONFIG.helpline.tel}`;
   helpline.title = `${CONFIG.helpline.label}: ${CONFIG.helpline.display}`;
+
+  // Scenery: skyline + L train in the header; skyline, train and floating stars on the intro.
+  const intro = $("#intro");
+  const stopIntroStars = floatingStars(intro, { count: 70, maxSize: 8 });
+  intro.append(makeSkyline({ cls: "skyline skyline--intro", maxWindows: 320 }), makeTrain("train train--intro"));
+  $(".sign").prepend(makeSkyline());
+  $(".stripes").append(makeTrain());
+  floatingStars($("#boardEmpty"), { count: 14, maxSize: 6, speed: .6 });
 
   initMap();
   wireCloseButtons();
@@ -768,6 +783,7 @@ async function boot() {
   const wait = Math.max(0, minIntro - (performance.now() - introStart));
   setTimeout(() => {
     $("#intro").classList.add("done");
+    setTimeout(stopIntroStars, 900);
     sessionStorage.setItem("nnr.intro", "1");
     fitArea(false);
     refresh();

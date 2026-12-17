@@ -64,6 +64,10 @@ Then sign in at `/admin.html` to approve or reject suggestions.
 - [ ] Optional: create a free GoatCounter site and put its code in `js/config.js` for cookieless visit counts.
 - [ ] Map tiles come from OpenStreetMap's own servers, which are meant for light use. If traffic grows a lot, switch to a hosted tile provider.
 
+## Fonts
+
+Jost and Josefin Sans are stored in `fonts/` (both under the SIL Open Font License), so visitors' browsers never contact a font service.
+
 ## Privacy
 
 No accounts for visitors and no tracking. Favorites and the sobriety date stay in the visitor's browser.
