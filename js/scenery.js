@@ -7,7 +7,13 @@ import { chicagoNow } from "./time.js";
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
 // Preview another time of day: add ?sky=HH:MM to the address (e.g. ?sky=19:30).
-const FORCE_MIN = (() => { const m = new URLSearchParams(location.search).get("sky")?.match(/^(\d{1,2}):(\d{2})$/); return m ? +m[1] * 60 + +m[2] : null; })();
+// The skyline shows a bright day by default. ?sky=HH:MM previews another time; ?sky=live follows the real clock.
+const FORCE_MIN = (() => {
+  const q = new URLSearchParams(location.search).get("sky");
+  if (q === "live") return null;
+  const m = q?.match(/^(\d{1,2}):(\d{2})$/);
+  return m ? +m[1] * 60 + +m[2] : 13 * 60 + 30;
+})();
 const NS = "http://www.w3.org/2000/svg";
 
 // Seeded random so the skyline looks the same on every visit.
@@ -81,6 +87,11 @@ export function makeSkyline({ cls = "skyline", maxWindows = 220 } = {}) {
   </defs>`;
   html += shapes.map(b => `<path class="bldg${b.lm ? " bldg--lm" : ""}" d="${b.d}" fill="url(#${gid}${b.lm ? "b" : "a"})"/>`).join("");
   html += `<rect x="0" y="${G - 22}" width="${W}" height="22" fill="url(#${gid}h)" pointer-events="none"/>`;
+  // Sunlight sweeping across the glass: a bright band clipped to the buildings' shapes.
+  html += `<defs><clipPath id="${gid}c">${shapes.map(b => `<path d="${b.d}"/>`).join("")}</clipPath>
+    <linearGradient id="${gid}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g clip-path="url(#${gid}c)"><rect class="glass-sweep" x="-180" y="0" width="160" height="${H}" fill="url(#${gid}s)"/>
+    <rect class="glass-sweep glass-sweep--2" x="-180" y="0" width="90" height="${H}" fill="url(#${gid}s)"/></g>`;
   const hancock = shapes.find(b => b.hancock);
   if (hancock) html += `<path class="bldg-x" d="M436 22L460 40M460 22L436 40M437 40L461 58M461 40L437 58M438 58L462 76M462 58L438 76"/>`;
   let wins = [];
