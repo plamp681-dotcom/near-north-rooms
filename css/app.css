@@ -1458,3 +1458,20 @@ html.calm .sparkle { animation: none; opacity: 0; }
 @keyframes flare { 0%, 75%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 84% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
 [data-daypart="night"] .skyline .flare, [data-daypart="dusk"] .skyline .flare { display: none; }
 html.calm .skyline .flare { display: none; }
+
+/* ── Slim gold scrollbars instead of Windows' wide grey gutter; list runs up to the map ── */
+/* Firefox only: Chrome ignores the 6px ::-webkit-scrollbar styles below whenever scrollbar-width is set */
+@supports (-moz-appearance: none) {
+  .board, .detail, .panel__body, .legend { scrollbar-width: thin; scrollbar-color: var(--gold-deep) transparent; }
+}
+.board::-webkit-scrollbar, .detail::-webkit-scrollbar, .panel__body::-webkit-scrollbar, .legend::-webkit-scrollbar { width: 6px; height: 6px; }
+.board::-webkit-scrollbar-track, .detail::-webkit-scrollbar-track, .panel__body::-webkit-scrollbar-track, .legend::-webkit-scrollbar-track { background: transparent; }
+.board::-webkit-scrollbar-thumb, .detail::-webkit-scrollbar-thumb, .panel__body::-webkit-scrollbar-thumb, .legend::-webkit-scrollbar-thumb {
+  background: var(--gold-deep); border-radius: 3px;
+}
+.board::-webkit-scrollbar-button, .detail::-webkit-scrollbar-button, .panel__body::-webkit-scrollbar-button { display: none; height: 0; }
+@media (min-width: 900px) {
+  .sections, .missing { margin-right: 4px; }
+  .board__head { padding-right: 4px; }
+  .row:not(.row--ev), .board__cols { padding-right: 4px; }
+}
