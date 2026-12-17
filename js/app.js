@@ -260,7 +260,7 @@ function etaText(m) {
 const etaHTML = (e, flip) =>
   `<span class="eta${e.cls ? " eta--" + e.cls : ""}${flip ? " flip" : ""}">${esc(e.main)}${e.unit ? `<small>${e.unit}</small>` : ""}</span><span class="eta__sub">${esc(e.sub)}</span>`;
 
-function tagsHTML(m, max = 3) {
+function tagsHTML(m, max = 5) {
   const t = [];
   if (m.o?.live) t.push(`<span class="tag tag--live">Live now</span>`);
   if (m.types.includes("O")) t.push(`<span class="tag tag--open" title="Open: anyone welcome">${DOOR.O}Open</span>`);
@@ -307,7 +307,8 @@ function renderBoard(tick = false) {
   $("#boardEmpty").hidden = list.length > 0;
   board.hidden = list.length === 0;
   const scroll = board.scrollTop;
-  let html = "", lastGroup = null;
+  let html = list.length ? `<li class="board__cols" aria-hidden="true"><span></span><span>Meeting</span><span>Where</span><span>Type &amp; format</span><span>Time</span></li>` : "";
+  let lastGroup = null;
   list.slice(0, LIMIT).forEach((m, i) => {
     const g = m.o.live ? "Happening now" : dayLabel(m.o.daysAhead, m.day);
     if (g !== lastGroup) { html += `<li class="board__day">${esc(g)}</li>`; lastGroup = g; }
