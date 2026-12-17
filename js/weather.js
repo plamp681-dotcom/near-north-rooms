@@ -1,7 +1,7 @@
 // Weather bug in the header: current temperature + a small drawn icon for downtown Chicago.
 // Uses Open-Meteo (free, no key). It's asked about a fixed downtown point, never the visitor's location.
-import { CONFIG } from "./config.js";
-import { esc } from "./ui.js";
+import { CONFIG } from "./config.js?v=33";
+import { esc } from "./ui.js?v=33";
 
 const URL_ = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.center[0]}&longitude=${CONFIG.center[1]}` +
   `&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago`;

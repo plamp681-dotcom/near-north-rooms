@@ -1,8 +1,8 @@
 // "Add a meeting" / "Suggest a fix" form. Goes to the approval queue in Supabase.
-import { CONFIG, publicHeaders } from "./config.js";
-import { FORMATS, GROUPS, LANGUAGES } from "./types.js";
-import { DAY_SHORT, DAY_NAMES } from "./time.js";
-import { openPanel, closePanel, esc, toast } from "./ui.js";
+import { CONFIG, publicHeaders } from "./config.js?v=33";
+import { FORMATS, GROUPS, LANGUAGES } from "./types.js?v=33";
+import { DAY_SHORT, DAY_NAMES } from "./time.js?v=33";
+import { openPanel, closePanel, esc, toast } from "./ui.js?v=33";
 
 const blank = () => ({
   kind: "new", refId: "", refName: "",

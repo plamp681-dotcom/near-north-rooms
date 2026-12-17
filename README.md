@@ -51,6 +51,10 @@ CASO's site (chicagoaa.org) blocks automated downloads, so the app can't copy it
 
 Then sign in at `/admin.html` to approve or reject suggestions.
 
+## Publishing an update
+
+Run `python -I scripts/bump.py` before committing. It stamps one version number on every script and stylesheet, so browsers never mix an old file with a new one right after an update.
+
 ## Put it online (GitHub Pages)
 
 1. Create a GitHub repository and push this folder.
