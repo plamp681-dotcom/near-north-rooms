@@ -158,7 +158,7 @@ function placeStatus(list) {
   for (const m of list) if (!best || m.o.until < best.o.until) best = m;
   const o = best.o;
   if (o.live) return "live";
-  if (o.until <= 60) return "soon";
+  if (o.until <= 120) return "soon";      // starts within 2 hours: blinks on the map
   if (o.daysAhead === 0) return "today";
   return "later";
 }

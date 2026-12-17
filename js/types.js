@@ -101,7 +101,8 @@ export function legendHTML() {
     </ul>
     <h3>Dots on the map = when the next meeting there starts</h3>
     <ul class="lg-list">
-      <li><i class="lg-dot lg-dot--red"></i><span><b>Red, pulsing</b> Happening now or starting within the hour</span></li>
+      <li><i class="lg-dot lg-dot--live"></i><span><b>Red with rings</b> Happening right now</span></li>
+      <li><i class="lg-dot lg-dot--red"></i><span><b>Red, blinking</b> Starts within the next 2 hours</span></li>
       <li><i class="lg-dot lg-dot--blue"></i><span><b>Gold</b> Later today</span></li>
       <li><i class="lg-dot lg-dot--gray"></i><span><b>Gray</b> Another day</span></li>
       <li><i class="lg-dot lg-dot--gold"></i><span><b>Green ring</b> Added by the community</span></li>
