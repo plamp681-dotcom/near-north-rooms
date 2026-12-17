@@ -1,12 +1,12 @@
 // Offline support: the app shell, the last meeting list, and map tiles you've already seen.
-const VERSION = "nnr-v40";
+const VERSION = "nnr-v41";
 const SHELL = `${VERSION}-shell`, DATA = `${VERSION}-data`, TILES = `${VERSION}-tiles`;
 const MAX_TILES = 800;
 
 const SHELL_FILES = [
-  "./", "index.html", "css/app.css?v=40", "manifest.webmanifest",
-  "js/app.js?v=40", "js/config.js?v=40", "js/data.js?v=40", "js/time.js?v=40", "js/types.js?v=40", "js/ui.js?v=40",
-  "js/extras.js?v=40", "js/suggest.js?v=40", "js/calendar.js?v=40", "js/scenery.js?v=40", "js/events.js?v=40", "js/suggest-event.js?v=40", "js/weather.js?v=40", "js/sponsors.js?v=40", "js/quotes.js?v=40",
+  "./", "index.html", "css/app.css?v=41", "manifest.webmanifest",
+  "js/app.js?v=41", "js/config.js?v=41", "js/data.js?v=41", "js/time.js?v=41", "js/types.js?v=41", "js/ui.js?v=41",
+  "js/extras.js?v=41", "js/suggest.js?v=41", "js/calendar.js?v=41", "js/scenery.js?v=41", "js/events.js?v=41", "js/suggest-event.js?v=41", "js/weather.js?v=41", "js/sponsors.js?v=41", "js/quotes.js?v=41",
   "fonts/jost.woff2", "fonts/josefin-sans.woff2", "fonts/great-vibes.woff2",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/maplibre/maplibre-gl.js", "vendor/maplibre/maplibre-gl.css", "vendor/maplibre/leaflet-maplibre-gl.js",

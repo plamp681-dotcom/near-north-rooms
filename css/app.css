@@ -1602,3 +1602,20 @@ html.calm .intro__ink { clip-path: none; animation: none; }
 
 html.calm #boardView::before, html.calm .sections button::after, html.calm .board__day span::before,
 html.calm .row--live, html.calm .row--soon .row__eta::before, html.calm .board__stats b, html.calm .board__cols::after { animation: none; }
+
+/* ══ Night skyline, blazing with light ══════════════════════════════════ */
+.skyline .win { animation: none; opacity: var(--o); }
+.skyline .win.tw { animation: twinkle var(--t) ease-in-out var(--dl) infinite; }
+.skyline { filter: drop-shadow(0 0 3px rgba(255, 201, 120, .35)); }
+.skyline .bldg { stroke: rgba(241, 208, 143, .55); }
+.skyline .bldg--lm { stroke: rgba(255, 220, 150, .9); stroke-width: 1; }
+.skyline .crown { fill: rgba(255, 214, 140, .35); filter: blur(3px); animation: crownGlow 5s ease-in-out infinite; }
+@keyframes crownGlow { 50% { fill: rgba(255, 214, 140, .6); } }
+.skyline .haze { mix-blend-mode: screen; }
+.skyline .beam { transform-box: view-box; mix-blend-mode: screen; }
+.skyline .beam--a { transform-origin: 300px 80px; animation: beamSweep 11s ease-in-out infinite; }
+.skyline .beam--b { transform-origin: 760px 80px; animation: beamSweep 13s ease-in-out infinite reverse; }
+@keyframes beamSweep { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+.skyline--intro .win { animation: none !important; opacity: var(--o); }
+.skyline--intro .win.tw { animation: twinkle var(--t) ease-in-out var(--dl) infinite !important; }
+html.calm .skyline .beam, html.calm .skyline .crown { animation: none; }

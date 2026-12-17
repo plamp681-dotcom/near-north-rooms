@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=40";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=40";
+import { CONFIG } from "./config.js?v=41";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=41";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=40";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=40";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=40";
-import { renderMenu } from "./extras.js?v=40";
-import { openSuggest } from "./suggest.js?v=40";
-import { addToCalendarLinks } from "./calendar.js?v=40";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=40";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=40";
-import { openSuggestEvent } from "./suggest-event.js?v=40";
-import { startWeather } from "./weather.js?v=40";
-import { startQuotes } from "./quotes.js?v=40";
-import { addBasemap } from "./basemap.js?v=40";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=40";
+} from "./time.js?v=41";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=41";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=41";
+import { renderMenu } from "./extras.js?v=41";
+import { openSuggest } from "./suggest.js?v=41";
+import { addToCalendarLinks } from "./calendar.js?v=41";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=41";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=41";
+import { openSuggestEvent } from "./suggest-event.js?v=41";
+import { startWeather } from "./weather.js?v=41";
+import { startQuotes } from "./quotes.js?v=41";
+import { addBasemap } from "./basemap.js?v=41";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=41";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -843,7 +843,7 @@ async function boot() {
   const intro = $("#intro");
   const stopIntroSky = livingSky(intro, { clouds: 7, cloudScale: 1.4, minute: 21 * 60 + 30 });   // the opening is a night scene, so the gold title glows
   const stopIntroStars = floatingStars(intro, { count: 70, maxSize: 8 });
-  intro.append(makePlanes("planes planes--intro"), makeSkyline({ cls: "skyline skyline--intro", maxWindows: 150 }), makeTrain("train train--intro"));
+  intro.append(makePlanes("planes planes--intro"), makeSkyline({ cls: "skyline skyline--intro", maxWindows: 520 }), makeTrain("train train--intro"));
   const headerSkyline = makeSkyline();
   $(".sign").prepend(makePlanes(), headerSkyline);
   livingSky($(".sign"), { clouds: 6, cloudScale: .55 });

@@ -2,7 +2,7 @@
 // along the header, waves on the lake, and slowly floating Chicago stars.
 // Everything is drawn here (no image files) and stays still for reduced motion.
 
-import { chicagoNow } from "./time.js?v=40";
+import { chicagoNow } from "./time.js?v=41";
 
 const reduce = document.documentElement.classList.contains("calm");   // device setting or the menu switch
 let gradSeq = 0;
@@ -12,7 +12,7 @@ const FORCE_MIN = (() => {
   const q = new URLSearchParams(location.search).get("sky");
   if (q === "live") return null;
   const m = q?.match(/^(\d{1,2}):(\d{2})$/);
-  return m ? +m[1] * 60 + +m[2] : 13 * 60 + 30;
+  return m ? +m[1] * 60 + +m[2] : 21 * 60 + 30;   // a lit-up city at night by default
 })();
 const NS = "http://www.w3.org/2000/svg";
 
@@ -56,7 +56,7 @@ function windowsFor(b, r) {
   const out = [];
   const cols = Math.max(1, Math.floor((b.w - 4) / 5)), rows = Math.max(1, Math.floor((b.h - 8) / 6));
   for (let c = 0; c < cols; c++) for (let k = 0; k < rows; k++) {
-    if (r() > (b.lm ? 0.42 : 0.28)) continue;
+    if (r() > (b.lm ? 0.86 : 0.7)) continue;          // most windows lit
     const x = b.x + 3 + c * 5, y = G - 6 - k * 6;
     if (y < G - b.h + 6) continue;
     out.push([x, y]);
@@ -64,7 +64,7 @@ function windowsFor(b, r) {
   return out;
 }
 
-export function makeSkyline({ cls = "skyline", maxWindows = 110 } = {}) {
+export function makeSkyline({ cls = "skyline", maxWindows = 420 } = {}) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
@@ -77,6 +77,12 @@ export function makeSkyline({ cls = "skyline", maxWindows = 110 } = {}) {
     const x = r() * W, y = 3 + r() * 30, rr = .6 + r() * .8;
     html += `<circle class="sky-star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(2)}" style="--t:${(2 + r() * 4).toFixed(2)}s;--dl:-${(r() * 6).toFixed(2)}s"/>`;
   }
+  // City glow on the horizon and two deco searchlights sweeping behind the buildings
+  html += `<defs><linearGradient id="haze${gradSeq + 1}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c" stop-opacity="0"/><stop offset="1" stop-color="#ffb347" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="beam${gradSeq + 1}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3cf" stop-opacity=".35"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></linearGradient></defs>
+    <rect class="haze" x="0" y="${G - 40}" width="${W}" height="40" fill="url(#haze${gradSeq + 1})"/>
+    <path class="beam beam--a" d="M300 ${G} L270 0 L330 0 Z" fill="url(#beam${gradSeq + 1})"/>
+    <path class="beam beam--b" d="M760 ${G} L730 0 L790 0 Z" fill="url(#beam${gradSeq + 1})"/>`;
   const shapes = skylineShapes();
   // Volume: each building is lit from one side and shaded on the other, with a darker base.
   const gid = `bg${++gradSeq}`;
@@ -105,7 +111,14 @@ export function makeSkyline({ cls = "skyline", maxWindows = 110 } = {}) {
   let wins = [];
   for (const b of shapes) wins.push(...windowsFor(b, r));
   wins = wins.sort(() => r() - 0.5).slice(0, maxWindows);
-  html += wins.map(([x, y]) => `<rect class="win" x="${x}" y="${y}" width="2" height="2.6" style="--t:${(3 + r() * 7).toFixed(2)}s;--dl:-${(r() * 10).toFixed(2)}s;--o:${(.45 + r() * .55).toFixed(2)}"/>`).join("");
+  // Most windows glow steadily (cheap); about one in eight twinkles. Warm gold with some cool white.
+  const WIN = ["#ffd98a", "#ffe7a8", "#f6c76a", "#fff4d6", "#cfe6ff"];
+  html += wins.map(([x, y]) => {
+    const tw = r() < 0.12;
+    return `<rect class="win${tw ? " tw" : ""}" x="${x}" y="${y}" width="2" height="2.6" fill="${WIN[Math.floor(r() * WIN.length)]}" style="--o:${(.6 + r() * .4).toFixed(2)}${tw ? `;--t:${(3 + r() * 7).toFixed(2)}s;--dl:-${(r() * 10).toFixed(2)}s` : ""}"/>`;
+  }).join("");
+  // Rooftop glows on the landmarks
+  html += shapes.filter(b => b.lm).map(b => `<ellipse class="crown" cx="${b.x + b.w / 2}" cy="${G - b.h + 1}" rx="${b.w * .7}" ry="5"/>`).join("");
   // antenna beacons
   html += `<circle class="beacon" cx="441.7" cy="2.5" r="1.4"/><circle class="beacon" cx="454.7" cy="2.5" r="1.4" style="animation-delay:-.7s"/>
            <circle class="beacon" cx="716.7" cy="1" r="1.4" style="animation-delay:-.3s"/><circle class="beacon" cx="726.7" cy="1" r="1.4" style="animation-delay:-1.1s"/>`;
