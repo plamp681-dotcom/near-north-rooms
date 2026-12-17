@@ -67,7 +67,7 @@ Run `python -I scripts/bump.py` before committing. It stamps one version number 
 - [ ] Real meeting data is in `data/meetings.json` (the demo banner disappears by itself).
 - [ ] Supabase keys are in `js/config.js`.
 - [ ] Optional: create a free GoatCounter site and put its code in `js/config.js` for cookieless visit counts.
-- [ ] Map tiles come from OpenStreetMap's own servers, which are meant for light use. If traffic grows a lot, switch to a hosted tile provider.
+- [ ] The map is drawn from OpenFreeMap vector tiles (free, no key), recoloured in `js/basemap.js`. If that's ever unavailable the app falls back to OpenStreetMap picture tiles, which are meant for light use.
 
 ## Fonts
 

@@ -1,21 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=34";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=34";
+import { CONFIG } from "./config.js?v=35";
+import { loadMeetings, groupByPlace, isNew } from "./data.js?v=35";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=34";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=34";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=34";
-import { renderMenu } from "./extras.js?v=34";
-import { openSuggest } from "./suggest.js?v=34";
-import { addToCalendarLinks } from "./calendar.js?v=34";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=34";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=34";
-import { openSuggestEvent } from "./suggest-event.js?v=34";
-import { startWeather } from "./weather.js?v=34";
-import { startQuotes } from "./quotes.js?v=34";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=34";
+} from "./time.js?v=35";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=35";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=35";
+import { renderMenu } from "./extras.js?v=35";
+import { openSuggest } from "./suggest.js?v=35";
+import { addToCalendarLinks } from "./calendar.js?v=35";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=35";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=35";
+import { openSuggestEvent } from "./suggest-event.js?v=35";
+import { startWeather } from "./weather.js?v=35";
+import { startQuotes } from "./quotes.js?v=35";
+import { addBasemap } from "./basemap.js?v=35";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=35";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -142,10 +143,12 @@ function initMap() {
   });
   map.setView(bounds.getCenter(), 14);
   window.nnrMap = map;   // handy for debugging in the console
+  // Vector map (recoloured to match the app); OpenStreetMap picture tiles if that isn't available.
   tiles = L.tileLayer(TILE_URL, {
     maxZoom: 19, className: "tiles",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  });
+  addBasemap(map, L).then(ok => { if (!ok) tiles.addTo(map); });
 
   // Dim everything outside the service area.
   const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
