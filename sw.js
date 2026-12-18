@@ -23,10 +23,11 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-async function networkFirst(req, cacheName) {
+async function networkFirst(req, cacheName, revalidate = false) {
   const cache = await caches.open(cacheName);
   try {
-    const res = await fetch(req);
+    // For the page itself, skip the browser's 10-minute copy so a fix shows up on the next open.
+    const res = revalidate ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : await fetch(req);
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
@@ -63,6 +64,6 @@ self.addEventListener("fetch", e => {
   if (url.pathname.endsWith("/rest/v1/community_meetings")) return e.respondWith(networkFirst(req, DATA));
   if (url.origin !== location.origin) return;
   if (url.pathname.includes("/data/")) return e.respondWith(networkFirst(req, DATA));
-  if (req.mode === "navigate") return e.respondWith(networkFirst(req, SHELL).catch(() => caches.match("index.html")));
+  if (req.mode === "navigate") return e.respondWith(networkFirst(req, SHELL, true).catch(() => caches.match("index.html")));
   e.respondWith(staleWhileRevalidate(req));
 });
