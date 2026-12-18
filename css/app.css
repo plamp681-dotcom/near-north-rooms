@@ -222,7 +222,8 @@ a { color: var(--blue); }
 .demo-banner b { letter-spacing: .08em; margin-right: 6px; }
 
 /* ── Stage / map ───────────────────────────────────────────────────────── */
-.stage { position: relative; min-height: 0; overflow: hidden; }
+/* Always the last (stretchy) row, whether or not the demo banner above it is showing. */
+.stage { position: relative; min-height: 0; overflow: hidden; grid-row: -2; }
 .map { position: absolute; inset: 0; background: var(--ink); }
 .leaflet-container { background: var(--ink); font-family: var(--font); }
 .leaflet-control-attribution {

@@ -1,8 +1,8 @@
 // Sponsorship matching: "Willing to sponsor" and "Looking for a sponsor" cards, plus private "Reach out" notes.
 // Privacy: cards show only a first name or nickname; contact details are private (admins only) and every
 // note goes to the admin, who passes it on. Nothing here is shown on the map.
-import { CONFIG, publicHeaders } from "./config.js?v=62";
-import { openPanel, closePanel, esc, toast } from "./ui.js?v=62";
+import { CONFIG, publicHeaders } from "./config.js?v=63";
+import { openPanel, closePanel, esc, toast } from "./ui.js?v=63";
 
 export let cardRole = "sponsor";            // which list is showing
 export const setCardRole = r => { cardRole = r; };
