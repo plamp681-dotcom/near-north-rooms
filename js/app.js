@@ -1,22 +1,22 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=63";
-import { loadMeetings, groupByPlace, isNew } from "./data.js?v=63";
+import { CONFIG } from "./config.js?v=64";
+import { loadMeetings, loadMA, groupByPlace, isNew, tzCity } from "./data.js?v=64";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=63";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, LABEL, OPENNESS_HELP, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=63";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=63";
-import { renderMenu } from "./extras.js?v=63";
-import { openSuggest } from "./suggest.js?v=63";
-import { addToCalendarLinks } from "./calendar.js?v=63";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=63";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=63";
-import { openSuggestEvent } from "./suggest-event.js?v=63";
-import { startWeather } from "./weather.js?v=63";
-import { startQuotes } from "./quotes.js?v=63";
-import { addBasemap } from "./basemap.js?v=63";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=63";
+} from "./time.js?v=64";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, EXTRA_FORMATS, EXTRA_GROUPS, EXTRA_LANGUAGES, EXTRA_ACCESS, LABEL, OPENNESS_HELP, OPENNESS_HELP_MA, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=64";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=64";
+import { renderMenu } from "./extras.js?v=64";
+import { openSuggest } from "./suggest.js?v=64";
+import { addToCalendarLinks } from "./calendar.js?v=64";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=64";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=64";
+import { openSuggestEvent } from "./suggest-event.js?v=64";
+import { startWeather } from "./weather.js?v=64";
+import { startQuotes } from "./quotes.js?v=64";
+import { addBasemap } from "./basemap.js?v=64";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=64";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -35,7 +35,10 @@ const S = {
   favs: new Set(JSON.parse(localStorage.getItem("nnr.favs") || "[]")),
   now: chicagoNow(),
   view: { kind: "board" },        // board | place | meeting | event
-  section: "meetings",            // meetings | events | service | sponsors
+  section: "meetings",            // meetings | events | service | sponsors | ma
+  aaData: { all: [], places: new Map() },   // AA (CASO) meetings
+  maData: { all: [], places: new Map(), meta: null },   // Marijuana Anonymous meetings
+  fBySection: {},                 // each meeting list keeps its own filters
   events: [],
   cards: [],
   me: null,
@@ -43,6 +46,28 @@ const S = {
   lastEta: new Map(),
 };
 const saveFavs = () => localStorage.setItem("nnr.favs", JSON.stringify([...S.favs]));
+const isMA = () => S.section === "ma";
+const meetingish = (sec = S.section) => sec === "meetings" || sec === "ma";   // sections that show a meeting list
+
+// Marijuana Anonymous: World Services' line (call or text), and its own phone and chat-room meetings.
+const MA = {
+  tel: "+18007666779", display: "(800) 766-6779",
+  finder: "https://marijuana-anonymous.org/meetings/",
+  phone: "https://ma-phone.org/", chat: "https://ma-online.org/",
+};
+
+// The filter choices for the list on screen. MA lists only the codes its meetings actually use.
+function lists() {
+  if (!isMA()) return { formats: FORMATS, groups: GROUPS, langs: LANGUAGES, access: ACCESS };
+  const used = new Set(S.all.flatMap(m => m.types));
+  const only = arr => arr.filter(t => used.has(t.code));
+  return { formats: only([...FORMATS, ...EXTRA_FORMATS]), groups: only([...GROUPS, ...EXTRA_GROUPS]),
+           langs: only([...LANGUAGES, ...EXTRA_LANGUAGES]), access: only([...ACCESS, ...EXTRA_ACCESS]) };
+}
+const openHelp = () => isMA() ? OPENNESS_HELP_MA : OPENNESS_HELP;
+const JOIN = [["video", "Video"], ["phone", "Phone"], ["text", "Text chat"]];
+/** "Video + phone", "Text chat"… for an MA online meeting. */
+const joinText = m => JOIN.filter(([k]) => m.join?.[k]).map(([, l]) => l).join(" + ").replace(/^(.)(.*)$/, (_, a, b) => a + b.toLowerCase());
 
 // ── Filtering ────────────────────────────────────────────────────────────
 // The time row, in order: soon → today → each of the next 6 days → all week.
@@ -81,8 +106,11 @@ function matches(m, o, allowOnline = false) {
   if (!matchWhen(m, o)) return false;
   // Online-only meetings are hidden until someone picks "Online" under How to attend
   // (there are far more of them than in-person rooms, and they'd bury the neighborhood list).
-  if (!f.attend.size && m.attendance === "online" && !allowOnline) return false;
-  if (f.attend.size) {
+  if (!f.attend.size && m.attendance === "online" && !allowOnline && !m.ma) return false;
+  if (f.attend.size && m.ma) {
+    const ok = (f.attend.has("in_person") && m.attendance !== "online") || JOIN.some(([k]) => f.attend.has(k) && m.join[k]);
+    if (!ok) return false;
+  } else if (f.attend.size) {
     const a = m.attendance;
     const ok = (f.attend.has("in_person") && (a === "in_person" || a === "hybrid")) ||
                (f.attend.has("online") && (a === "online" || a === "hybrid")) ||
@@ -93,7 +121,7 @@ function matches(m, o, allowOnline = false) {
   if (f.formats.size && !m.types.some(t => f.formats.has(t))) return false;
   if (f.groups.size && !m.types.some(t => f.groups.has(t))) return false;
   if (f.langs.size) {
-    const langCodes = LANGUAGES.map(l => l.code);
+    const langCodes = lists().langs.map(l => l.code);
     const has = m.types.some(t => f.langs.has(t)) ||
       (f.langs.has("EN") && !m.types.some(t => langCodes.includes(t) && t !== "EN"));
     if (!has) return false;
@@ -179,12 +207,13 @@ function placeStatus(list) {
 
 function renderMarkers() {
   if (S.section === "sponsors") { for (const mk of markers.values()) mk.remove(); clearPins(); return; }   // never on the map
-  if (S.section !== "meetings") {
+  if (!meetingish()) {
     for (const mk of markers.values()) mk.remove();
     renderPins(map, L, sectionItems(), openEvent, S.view.kind === "event" ? S.view.id : null);
     return;
   }
   clearPins();
+  for (const [k, mk] of markers) if (!S.places.has(k)) mk.remove();   // a station from the other meeting list
   const byPlace = new Map();
   for (const m of S.results) {
     if (!m.placeKey) continue;
@@ -272,13 +301,14 @@ function tagsHTML(m, max = 5) {
   const t = [];
   if (m.o?.live) t.push(`<span class="tag tag--live">Live now</span>`);
   if (m.types.includes("O")) t.push(`<span class="tag tag--open" title="Open: anyone welcome">${DOOR.O}Open</span>`);
-  else if (m.types.includes("C")) t.push(`<span class="tag tag--closed" title="Closed: for anyone who wants to stop drinking">${DOOR.C}Closed</span>`);
-  if (m.attendance === "online") t.push(`<span class="tag tag--online">Online</span>`);
+  else if (m.types.includes("C")) t.push(`<span class="tag tag--closed" title="Closed: for anyone who wants to stop ${m.ma ? "using marijuana" : "drinking"}">${DOOR.C}Closed</span>`);
+  if (m.attendance === "online" && m.ma) for (const [k, l] of JOIN) { if (m.join[k]) t.push(`<span class="tag tag--online">${l}</span>`); }
+  else if (m.attendance === "online") t.push(`<span class="tag tag--online">Online</span>`);
   if (m.attendance === "hybrid") t.push(`<span class="tag tag--online">Hybrid</span>`);
   if (isNew(m)) t.unshift(`<span class="tag tag--new" title="Added in the last 30 days">New</span>`);
   if (m.community) t.push(`<span class="tag tag--community">Community-added</span>`);
   for (const code of m.types) {
-    if (["O", "C", "ONL", "X"].includes(code) || !LABEL[code]) continue;
+    if (["O", "C", "ONL", "X"].includes(code) || (m.ma && code === "EN") || !LABEL[code]) continue;
     t.push(`<span class="tag">${formatIcon(code)}${esc(LABEL[code])}</span>`);
   }
   if (m.types.includes("X")) t.push(`<span class="tag" title="Wheelchair access" aria-label="Wheelchair access"><svg class="wheel-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="2.6" r="1.3"/><path d="M8 4.8v4.4h3.6l1.6 3.6M8 7h3"/><path d="M5.6 7.4a4 4 0 1 0 5.6 4.6"/></svg></span>`);
@@ -290,7 +320,8 @@ function rowHTML(m, i, tick) {
   const key = e.main + (e.unit || "");
   const flip = tick && S.lastEta.has(m.id) && S.lastEta.get(m.id) !== key;
   S.lastEta.set(m.id, key);
-  const where = m.attendance === "online" ? "Online meeting" : [m.location, m.region].filter(Boolean).join(" · ");
+  const where = m.attendance === "online" ? (m.ma ? `${joinText(m) || "Online"} meeting` : "Online meeting")
+    : [m.location, m.region].filter(Boolean).join(" · ");
   const state = m.o.live ? " row--live" : m.o.until <= 120 ? " row--soon" : "";
   return `<li class="row${state}" tabindex="0" data-id="${esc(m.id)}" style="--lc:${primaryLine(m.types)};${tick ? "animation:none" : `--d:${Math.min(i * 28, 600)}ms`}">
     <span class="row__line"></span>
@@ -308,15 +339,21 @@ const LIMIT = 250;
 function renderBoard(tick = false) {
   const board = $("#board");
   if (S.section === "sponsors") return renderSponsorsBoard();
-  if (S.section !== "meetings") return renderEventsBoard();
+  if (!meetingish()) return renderEventsBoard();
   const list = S.results;
   const titles = { soon: "Starting soon", tonight: "Tonight", today: "Today", week: "This week" };
   for (let n = 1; n <= 6; n++) titles[`d${n}`] = DAY_NAMES[(S.now.day + n) % 7];
   $("#boardTitle").textContent = titles[S.f.when] || "Next up";
   $("#boardEmpty").hidden = list.length > 0;
-  board.hidden = list.length === 0;
+  board.hidden = list.length === 0 && !isMA();
   const scroll = board.scrollTop;
-  let html = list.length ? `<li class="board__cols" aria-hidden="true"><span></span><span>Time</span><span>Meeting</span><span>Where</span><span>Type &amp; format</span></li>` : "";
+  const empty = $("#boardEmpty");
+  empty.querySelector(".board__empty-title").textContent = isMA() ? "No MA meetings match." : "No meetings match.";
+  empty.querySelector(".board__empty-title + p").textContent = "Try a wider time window, or clear a filter.";
+  empty.querySelector(".board__empty-cta").textContent = isMA() ? "MA's own phone line and chat room are open every day." : "Know of a meeting not on the list?";
+  empty.querySelector("[data-action]").textContent = isMA() ? "See MA's full meeting list" : "Tell us about it";
+  let html = isMA() ? maNoteHTML() : "";
+  html += list.length ? `<li class="board__cols" aria-hidden="true"><span></span><span>Time</span><span>Meeting</span><span>Where</span><span>Type &amp; format</span></li>` : "";
   let lastGroup = null;
   list.slice(0, LIMIT).forEach((m, i) => {
     const g = m.o.live ? "Happening now" : dayLabel(m.o.daysAhead, m.day);
@@ -330,7 +367,22 @@ function renderBoard(tick = false) {
   const inPerson = new Set(list.filter(m => m.placeKey).map(m => m.placeKey)).size;
   const online = list.filter(m => m.attendance === "online").length;
   const hid = S.hiddenOnline || 0;
-  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · <b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}${online ? ` · <span class="online">${online} online</span>` : ""}${hid ? ` · <button type="button" class="show-online" data-show-online>+ ${hid} online</button>` : ""}</span>`;
+  const rooms = list.length - online;
+  $("#hudCount").innerHTML = `<b>${list.length}</b> meeting${list.length === 1 ? "" : "s"}<span class="hud-extra"> · ${isMA() ? `<b>${rooms}</b> in person` : `<b>${inPerson}</b> place${inPerson === 1 ? "" : "s"}`}${online ? ` · <span class="online">${online} online</span>` : ""}${hid ? ` · <button type="button" class="show-online" data-show-online>+ ${hid} online</button>` : ""}</span>`;
+}
+
+// A short note at the top of the MA list: what's in it, and MA's always-there lines.
+function maNoteHTML() {
+  const inPerson = S.all.filter(m => m.attendance !== "online").length;
+  return `<li class="board__note">
+    <p><b>Marijuana Anonymous</b> · ${inPerson} in-person meeting${inPerson === 1 ? "" : "s"} a week in Chicago, plus online, phone and text-chat meetings worldwide. Times are Chicago time.</p>
+    <p class="board__note-links">
+      <a href="tel:${MA.tel}">Call or text MA: ${MA.display}</a>
+      <a href="${MA.phone}" target="_blank" rel="noopener">All phone meetings ↗</a>
+      <a href="${MA.chat}" target="_blank" rel="noopener">MA chat room ↗</a>
+      <a href="${MA.finder}" target="_blank" rel="noopener">MA Meeting Finder ↗</a>
+    </p>
+  </li>`;
 }
 
 // ── Fellowship & Events / Service ────────────────────────────────────────
@@ -364,17 +416,25 @@ $("#board").addEventListener("click", e => {
 }, true);
 
 function setSection(sec) {
+  // The AA and MA lists each keep their own filters (their options differ); the time window and search carry over.
+  if (meetingish(S.section) && meetingish(sec) && sec !== S.section) {
+    S.fBySection[S.section] = S.f;
+    S.f = { ...(S.fBySection[sec] || DEFAULT_FILTERS()), when: S.f.when, q: S.f.q };
+  }
+  if (meetingish(sec)) { const d = sec === "ma" ? S.maData : S.aaData; S.all = d.all; S.places = d.places; }
   S.section = sec;
   $("#app").dataset.section = sec;
   document.querySelectorAll(".sections [data-section]").forEach(b => b.setAttribute("aria-selected", b.dataset.section === sec));
-  const s = sec === "sponsors" ? SPONSOR_SECTION : SECTIONS[sec];
+  const s = sec === "sponsors" ? SPONSOR_SECTION : sec === "ma" ? MA_SECTION : SECTIONS[sec];
   $("#missingAsk").textContent = s.ask || "Know of a meeting not on the list?";
   $("#missingSub").textContent = s.sub || "Lots of rooms aren't on any list yet.";
-  $("#missingCta").textContent = sec === "sponsors" ? "Post a card" : "Tell us";
+  $("#missingCta").textContent = sec === "sponsors" ? "Post a card" : sec === "ma" ? "Call or text" : "Tell us";
   $("#addBtn span:last-child").textContent = sec === "meetings" ? "Know of a meeting not on the list?" : sec === "events" ? "Know of an event not on the list?" : "Know of a service need not on the list?";
-  $("#search").placeholder = sec === "meetings" ? "Search name, place, notes" : "Search title, group, place";
+  $("#search").placeholder = meetingish(sec) ? "Search name, place, notes" : "Search title, group, place";
   showBoard(); refresh();
+  if (meetingish(sec)) renderWhen();
 }
+const MA_SECTION = { title: "Marijuana Anonymous", ask: "Want to talk to someone in MA?", sub: `MA World Services · ${MA.display}` };
 document.querySelector(".sections").addEventListener("click", e => {
   const b = e.target.closest("[data-section]");
   if (b && b.dataset.section !== S.section) setSection(b.dataset.section);
@@ -407,7 +467,7 @@ function fmtIn(min) {
 }
 function renderGlances() {
   const next = $("#glanceNext"), soon = $("#glanceSoon");
-  if (S.section !== "meetings") { next.hidden = soon.hidden = true; return; }
+  if (!meetingish()) { next.hidden = soon.hidden = true; return; }
   const upcoming = S.all.filter(m => !m.o?.live).sort((a, b) => a.o.until - b.o.until)[0];
   const live = S.all.filter(m => m.o?.live).length;
   const within = S.all.filter(m => !m.o?.live && m.o?.until <= 120).length;
@@ -495,6 +555,8 @@ function renderFilters() {
   const f = S.f;
   const whenSeg = whenChoices().map(w => `<button class="chip${w.id === "soon" ? " chip--now" : ""}" role="radio" aria-checked="${f.when === w.id}" data-fwhen="${w.id}">${esc(w.label)}</button>`).join("");
   const timeDisabled = f.when === "soon" || f.when === "tonight";
+  const ls = lists(), ma = isMA(), help = openHelp();
+  const attendChoices = ma ? [["in_person", "In person"], ...JOIN] : [["in_person", "In person"], ["online", "Online"], ["hybrid", "Hybrid"]];
   $("#filterBody").innerHTML = `
     <section class="fgroup">
       <h3>When</h3>
@@ -519,9 +581,10 @@ function renderFilters() {
     </section>
     <section class="fgroup">
       <h3>How to attend</h3>
-      ${f.attend.size ? "" : `<p class="fhint">Online-only meetings are hidden. Pick <b>Online</b> to see them.</p>`}
+      ${ma ? `<p class="fhint">In-person meetings are in Chicago. Video, phone and text-chat meetings are worldwide.</p>`
+        : f.attend.size ? "" : `<p class="fhint">Online-only meetings are hidden. Pick <b>Online</b> to see them.</p>`}
       <div class="chips">
-        ${[["in_person", "In person"], ["online", "Online"], ["hybrid", "Hybrid"]].map(([c, l]) => `<button class="chip" data-set="attend" data-code="${c}" aria-pressed="${f.attend.has(c)}">${l}</button>`).join("")}
+        ${attendChoices.map(([c, l]) => `<button class="chip" data-set="attend" data-code="${c}" aria-pressed="${f.attend.has(c)}">${l}</button>`).join("")}
       </div>
     </section>
     <section class="fgroup">
@@ -529,17 +592,17 @@ function renderFilters() {
       <div class="seg">
         ${[["any", "Any"], ["O", "Open"], ["C", "Closed"]].map(([c, l]) => `<button data-open="${c}" aria-pressed="${f.open === c}">${DOOR[c] || ""}${l}</button>`).join("")}
       </div>
-      <p class="small">${esc(OPENNESS_HELP.O)} ${esc(OPENNESS_HELP.C)}</p>
+      <p class="small">${esc(help.O)} ${esc(help.C)}</p>
     </section>
-    <section class="fgroup"><h3>Format</h3>${chipSet("formats", FORMATS, f.formats, true)}</section>
-    <section class="fgroup"><h3>Group</h3>${chipSet("groups", GROUPS, f.groups)}</section>
-    <section class="fgroup"><h3>Language</h3>${chipSet("langs", LANGUAGES, f.langs)}</section>
-    <section class="fgroup"><h3>Accessibility</h3>${chipSet("access", ACCESS, f.access)}</section>
+    <section class="fgroup"><h3>Format</h3>${chipSet("formats", ls.formats, f.formats, true)}</section>
+    <section class="fgroup"><h3>Group</h3>${chipSet("groups", ls.groups, f.groups)}</section>
+    <section class="fgroup"><h3>Language</h3>${chipSet("langs", ls.langs, f.langs)}</section>
+    <section class="fgroup"><h3>Accessibility</h3>${chipSet("access", ls.access, f.access)}</section>
     <section class="fgroup">
       <h3>More</h3>
       <label class="toggle">Only my saved meetings <input type="checkbox" id="fFavs" ${f.favs ? "checked" : ""}></label>
       <label class="toggle">Only new meetings (last 30 days) <input type="checkbox" id="fNew" ${f.fresh ? "checked" : ""}></label>
-      <label class="toggle">Only community-added <input type="checkbox" id="fComm" ${f.community ? "checked" : ""}></label>
+      ${ma ? "" : `<label class="toggle">Only community-added <input type="checkbox" id="fComm" ${f.community ? "checked" : ""}></label>`}
     </section>`;
   paintRange();
   updateApplyLabel();
@@ -594,7 +657,7 @@ $("#filterApply").addEventListener("click", () => { showBoard(); if (!isDesktop(
 // Color key
 $("#keyBtn").addEventListener("click", e => {
   const lg = $("#legend"), open = lg.hidden;
-  if (open) lg.innerHTML = legendHTML();
+  if (open) lg.innerHTML = legendHTML(isMA());
   lg.hidden = !open;
   e.currentTarget.setAttribute("aria-expanded", open);
   e.currentTarget.textContent = open ? "Close key" : "Key";
@@ -693,6 +756,8 @@ function directionsBtn(lat, lng) {
 }
 
 function openMeeting(id, { fromHash = false } = {}) {
+  if (id.startsWith("ma:") !== isMA() && !fromHash) return;
+  if (fromHash && id.startsWith("ma:") && !isMA()) setSection("ma");
   const m = S.all.find(x => x.id === id);
   if (!m) return;
   m.o = occurrence(m, S.now);
@@ -701,14 +766,18 @@ function openMeeting(id, { fromHash = false } = {}) {
   const e = etaText(m);
   const start = toMin(m.time), end = (start + m.o.dur) % 1440;
   const fav = S.favs.has(m.id);
-  const formats = m.types.filter(t => FORMATS.some(f => f.code === t));
-  const groups = m.types.filter(t => GROUPS.some(f => f.code === t));
-  const langs = m.types.filter(t => LANGUAGES.some(f => f.code === t));
-  const access = m.types.filter(t => ACCESS.some(f => f.code === t));
+  const fmtList = [...FORMATS, ...EXTRA_FORMATS];
+  const formats = m.types.filter(t => fmtList.some(f => f.code === t));
+  const groups = m.types.filter(t => [...GROUPS, ...EXTRA_GROUPS].some(f => f.code === t));
+  const langs = m.types.filter(t => [...LANGUAGES, ...EXTRA_LANGUAGES].some(f => f.code === t));
+  const access = m.types.filter(t => [...ACCESS, ...EXTRA_ACCESS].some(f => f.code === t));
+  const spot = p || (m.offMap ? { lat: m.lat, lng: m.lng } : null);   // MA rooms elsewhere in Chicago have no map station
+  const help = m.ma ? OPENNESS_HELP_MA : OPENNESS_HELP;
+  const city = m.ma ? tzCity(m.tz) : "";
   const openness = m.types.includes("O") ? "O" : m.types.includes("C") ? "C" : null;
-  const walk = S.me && p ? walking(S.me, p) : null;
+  const walk = S.me && spot ? walking(S.me, spot) : null;
   const others = p ? p.meetings.filter(x => x.id !== m.id).map(x => (x.o = occurrence(x, S.now), x)).sort((a, b) => a.o.until - b.o.until).slice(0, 6) : [];
-  const source = m.community ? "Added by the community and approved." : S.demo ? "Demo data — not a real meeting." : "Chicago Area Service Office (CASO) meeting list.";
+  const source = m.ma ? "Marijuana Anonymous World Services meeting list (marijuana-anonymous.org)." : m.community ? "Added by the community and approved." : S.demo ? "Demo data — not a real meeting." : "Chicago Area Service Office (CASO) meeting list.";
   const etaLine = e.main === "Live" ? `Live · ${e.sub}` : e.unit ? `in ${e.main} ${e.unit}` : `${e.sub} ${e.main}`;
 
   $("#boardView").hidden = true; detail.hidden = false;
@@ -721,22 +790,22 @@ function openMeeting(id, { fromHash = false } = {}) {
       <div class="plate__when"><span>${esc(dayLabel(m.o.daysAhead, m.day))} · ${fmtTime(start)}</span><span class="plate__eta${m.o.live ? " live" : ""}">${esc(etaLine)}</span></div>
       ${isNew(m) ? `<span class="plate__new">New · added ${esc(new Date(m.addedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</span>` : ""}
       <h2 class="plate__name">${esc(m.name)}</h2>
-      <div class="plate__place">${esc(m.attendance === "online" ? "Online meeting" : m.location || m.address)}</div>
+      <div class="plate__place">${esc(m.attendance === "online" ? (m.ma && joinText(m) ? `${joinText(m)} meeting` : "Online meeting") : m.location || m.address)}</div>
     </div>
     <div class="actions">
-      ${p ? directionsBtn(p.lat, p.lng) : ""}
-      ${m.conferenceUrl ? `<a class="act act--red" href="${esc(safeUrl(m.conferenceUrl))}" target="_blank" rel="noopener">${ICON.video}Join online</a>` : ""}
+      ${spot ? directionsBtn(spot.lat, spot.lng) : ""}
+      ${m.conferenceUrl ? `<a class="act act--red" href="${esc(safeUrl(m.conferenceUrl))}" target="_blank" rel="noopener">${ICON.video}${m.join?.text ? "Open text chat" : "Join online"}</a>` : ""}
       ${m.conferencePhone ? `<a class="act" href="tel:${esc(m.conferencePhone.replace(/[^\d+,#*]/g, ""))}">${ICON.phone}Call in</a>` : ""}
       <button class="act" id="calBtn" aria-expanded="false">${ICON.cal}Add to calendar</button>
       <button class="act" id="shareBtn">${ICON.share}Share</button>
     </div>
     <div class="actions" id="calChoices" hidden style="padding-top:0"></div>
     <dl class="facts">
-      <div class="fact"><dt>When</dt><dd>Every ${DAY_NAMES[m.day]}, ${fmtTime(start)} – ${fmtTime(end)}</dd></div>
+      <div class="fact"><dt>When</dt><dd>Every ${DAY_NAMES[m.day]}, ${fmtTime(start)} – ${fmtTime(end)}${city ? ` Chicago time<br><span class="small">${DAY_NAMES[m.localDay]} ${fmtTime(m.localTime)} ${esc(city)} time</span>` : ""}</dd></div>
       ${m.attendance !== "online" ? `<div class="fact"><dt>Where</dt><dd><b>${esc(m.location)}</b><br>${esc(m.address)}${m.region ? `<br><span class="small">${esc(m.region)}</span>` : ""}${m.locationNotes ? `<br><span class="small">${esc(m.locationNotes)}</span>` : ""}${walk ? `<br><span class="walk">${walk}</span>` : ""}</dd></div>` : ""}
-      ${m.attendance !== "in_person" ? `<div class="fact"><dt>${m.attendance === "hybrid" ? "Also online" : "Online"}</dt><dd>${m.conferenceUrl ? `<a href="${esc(safeUrl(m.conferenceUrl))}" target="_blank" rel="noopener">${esc(hostOf(m.conferenceUrl))} link</a>` : "Link not listed"}${m.conferencePhone ? `<br>Phone: ${esc(m.conferencePhone)}` : ""}${m.conferenceNotes ? `<br><span class="small">${esc(m.conferenceNotes)}</span>` : ""}</dd></div>` : ""}
-      ${openness ? `<div class="fact"><dt>Type</dt><dd><b class="type-line ${openness === "O" ? "tag--open" : "tag--closed"}">${DOOR[openness]}${LABEL[openness]}</b><br><span class="small">${esc(OPENNESS_HELP[openness])}</span></dd></div>` : ""}
-      ${formats.length ? `<div class="fact"><dt>Format</dt><dd class="tags">${formats.map(c => `<span class="line-tag" style="--lc:${FORMATS.find(f => f.code === c).line}">${formatIcon(c, "ficon ficon--lg")}${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
+      ${m.attendance !== "in_person" ? `<div class="fact"><dt>${m.attendance === "hybrid" ? "Also online" : m.ma ? "How to join" : "Online"}</dt><dd>${m.conferenceUrl ? `<a href="${esc(safeUrl(m.conferenceUrl))}" target="_blank" rel="noopener">${esc(hostOf(m.conferenceUrl))} link</a>` : m.ma && m.conferencePhone ? "" : "Link not listed"}${m.conferenceNotes ? `<br><span class="small">${esc(m.conferenceNotes)}</span>` : ""}${m.conferencePhone ? `${m.conferenceUrl ? "<br>" : ""}Phone: ${esc(m.conferencePhone)}` : ""}${m.conferencePhoneNotes ? `<br><span class="small">${esc(m.conferencePhoneNotes)}</span>` : ""}</dd></div>` : ""}
+      ${openness ? `<div class="fact"><dt>Type</dt><dd><b class="type-line ${openness === "O" ? "tag--open" : "tag--closed"}">${DOOR[openness]}${LABEL[openness]}</b><br><span class="small">${esc(help[openness])}</span></dd></div>` : ""}
+      ${formats.length ? `<div class="fact"><dt>Format</dt><dd class="tags">${formats.map(c => `<span class="line-tag" style="--lc:${fmtList.find(f => f.code === c).line}">${formatIcon(c, "ficon ficon--lg")}${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
       ${groups.length ? `<div class="fact"><dt>Group</dt><dd class="tags">${groups.map(c => `<span class="tag">${esc(LABEL[c])}</span>`).join("")}</dd></div>` : ""}
       ${langs.length ? `<div class="fact"><dt>Language</dt><dd>${langs.map(c => esc(LABEL[c])).join(", ")}</dd></div>` : ""}
       ${access.length ? `<div class="fact"><dt>Access</dt><dd>${access.map(c => esc(LABEL[c])).join(", ")}</dd></div>` : ""}
@@ -744,7 +813,8 @@ function openMeeting(id, { fromHash = false } = {}) {
       <div class="fact"><dt>Source</dt><dd class="small">${esc(source)}</dd></div>
     </dl>
     ${others.length ? `<div class="also"><h3>Also at this place</h3><ol class="board">${others.map((x, i) => rowHTML(x, i)).join("")}</ol></div>` : ""}
-    <p class="report">Something wrong or out of date? <button data-fix>Suggest a fix</button></p>
+    ${m.ma ? `<p class="report">Something wrong or out of date? <a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">Tell MA on its meeting page ↗</a></p>`
+      : `<p class="report">Something wrong or out of date? <button data-fix>Suggest a fix</button></p>`}
   </div>`;
 
   $("#favBtn").addEventListener("click", ev => {
@@ -769,7 +839,7 @@ function openMeeting(id, { fromHash = false } = {}) {
       else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Link copied"); }
     } catch { /* cancelled */ }
   });
-  detail.querySelector("[data-fix]").addEventListener("click", () => openSuggest({ correction: m, place: p }));
+  detail.querySelector("[data-fix]")?.addEventListener("click", () => openSuggest({ correction: m, place: p }));
 
   if (!fromHash) history.replaceState(null, "", `#m=${encodeURIComponent(m.id)}`);
   if (p) focusPlace(p); else { clearRoute(); renderMarkers(); }
@@ -857,6 +927,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#app").
 // ── Add a meeting: pin mode ──────────────────────────────────────────────
 let addType = "meeting";
 function startPinMode(latlng, type) {
+  if (isMA() && !type) return;
   addType = type || (S.section === "meetings" ? "meeting" : S.section === "events" ? "event" : "service");
   closePanel();
   $("#app").classList.add("pinning");
@@ -873,7 +944,9 @@ function pinCenter() {
 $("#addBtn").addEventListener("click", () => startPinMode());
 document.addEventListener("click", e => {
   if (!e.target.closest('[data-action="add"]')) return;
-  if (S.section === "sponsors") openCardForm(); else startPinMode();
+  if (S.section === "sponsors") openCardForm();
+  else if (isMA()) { if (e.target.closest("#missingBar")) location.href = `tel:${MA.tel}`; else window.open(MA.finder, "_blank", "noopener"); }
+  else startPinMode();
 });
 $("#pinCancel").addEventListener("click", endPinMode);
 $("#pinOnline").addEventListener("click", () => { endPinMode(); addType === "meeting" ? openSuggest({ online: true }) : openSuggestEvent({ kind: addType, online: true }); });
@@ -947,6 +1020,11 @@ async function boot() {
     const { meetings, demo, meta } = await loadMeetings();
     S.all = meetings; S.demo = demo; S.meta = meta;
     S.places = groupByPlace(meetings);
+    S.aaData = { all: S.all, places: S.places };
+    S.maReady = loadMA().then(({ meetings: ma, meta: maMeta }) => {
+      S.maData = { all: ma, places: groupByPlace(ma), meta: maMeta };
+      if (isMA()) { S.all = S.maData.all; S.places = S.maData.places; refresh(); }
+    });
     loadEvents(demo).then(ev => { S.events = ev; if (S.section !== "meetings") refresh(); openFromHash(); });
     loadCards(demo).then(cards => { S.cards = cards; if (S.section === "sponsors") refresh(); });
     $("#demoBanner").hidden = !demo;
@@ -1007,7 +1085,8 @@ let hashDone = false;
 function openFromHash() {
   if (hashDone) return;
   const m = location.hash.match(/^#m=(.+)$/), ev = location.hash.match(/^#e=(.+)$/);
-  if (m) { hashDone = true; openMeeting(decodeURIComponent(m[1]), { fromHash: true }); }
+  if (m && decodeURIComponent(m[1]).startsWith("ma:")) { hashDone = true; S.maReady?.then(() => openMeeting(decodeURIComponent(m[1]), { fromHash: true })); }
+  else if (m) { hashDone = true; openMeeting(decodeURIComponent(m[1]), { fromHash: true }); }
   else if (ev) {
     const id = decodeURIComponent(ev[1]), e = S.events.find(x => x.id === id);
     if (e) { hashDone = true; setSection(e.kind === "service" ? "service" : "events"); openEvent(id); }

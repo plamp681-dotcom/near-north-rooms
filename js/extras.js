@@ -1,7 +1,7 @@
 // Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
-import { CONFIG, LINKS } from "./config.js?v=63";
-import { esc, toast } from "./ui.js?v=63";
-import { legendHTML } from "./types.js?v=63";
+import { CONFIG, LINKS } from "./config.js?v=64";
+import { esc, toast } from "./ui.js?v=64";
+import { legendHTML } from "./types.js?v=64";
 
 // Common fellowship slogans (short, widely used phrases).
 const THOUGHTS = [
@@ -126,7 +126,7 @@ export function renderMenu(el, S) {
     <div class="card">
       <h3>Privacy</h3>
       <p class="small">No accounts and no tracking of who you are. Your saved meetings and sobriety date stay on this phone and are never sent anywhere. We count visits without cookies or personal data, just to know how many people the app helps.</p>
-      <p class="small">Meeting data: ${S.demo ? "<b>demo data for testing</b>" : `Chicago Area Service Office list${updated ? `, updated ${esc(updated)}` : ""}`}, plus meetings added by the community. Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services or CASO.</p>
+      <p class="small">Meeting data: ${S.demo ? "<b>demo data for testing</b>" : `Chicago Area Service Office list${updated ? `, updated ${esc(updated)}` : ""}`}, plus meetings added by the community. Marijuana Anonymous meetings come from MA World Services' Meeting Finder (marijuana-anonymous.org). Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services, CASO or Marijuana Anonymous World Services.</p>
     </div>`;
 
   el.querySelector("#motionSeg").addEventListener("click", e => {

@@ -46,6 +46,17 @@ export const ACCESS = [
   { code: "FF", label: "Fragrance-free" },
 ];
 
+// Codes only Marijuana Anonymous meetings use (shown in the MA section's filters).
+const H_ICON = FORMATS.find(f => f.code === "H").icon;
+export const EXTRA_FORMATS = [{ code: "CHIP", label: "Chip meeting", line: "var(--l-pink)", icon: H_ICON }];
+export const EXTRA_GROUPS = [{ code: "NB", label: "Non-binary" }];
+export const EXTRA_LANGUAGES = [
+  { code: "DE", label: "Deutsch" }, { code: "DA", label: "Dansk" }, { code: "NL", label: "Nederlands" },
+  { code: "PT", label: "Português" }, { code: "FI", label: "Suomi" }, { code: "FA", label: "فارسی (Persian)" },
+  { code: "HE", label: "עברית (Hebrew)" }, { code: "JA", label: "日本語 (Japanese)" }, { code: "IS", label: "Íslenska" }, { code: "HI", label: "हिन्दी (Hindi)" },
+];
+export const EXTRA_ACCESS = [{ code: "CCAP", label: "Closed captions" }, { code: "OUT", label: "Outdoors" }];
+
 export const OPENNESS = { O: "Open", C: "Closed" };
 
 // Door icons: an open door (anyone welcome) and a shut door (members / anyone who wants to stop drinking).
@@ -57,13 +68,17 @@ export const OPENNESS_HELP = {
   O: "Open meetings: anyone is welcome, including family, friends and the curious.",
   C: "Closed meetings: for anyone who has a desire to stop drinking.",
 };
+export const OPENNESS_HELP_MA = {
+  O: "Open meetings: anyone is welcome, including family, friends and the curious.",
+  C: "Closed meetings: for anyone who has a desire to stop using marijuana.",
+};
 
-const ALL = [...FORMATS, ...GROUPS, ...LANGUAGES, ...ACCESS];
+const ALL = [...FORMATS, ...GROUPS, ...LANGUAGES, ...ACCESS, ...EXTRA_FORMATS, ...EXTRA_GROUPS, ...EXTRA_LANGUAGES, ...EXTRA_ACCESS];
 export const LABEL = Object.fromEntries(ALL.map(t => [t.code, t.label]));
 LABEL.O = "Open"; LABEL.C = "Closed"; LABEL.ONL = "Online"; LABEL.TC = "Temporarily closed";
 
-export const LINE = Object.fromEntries(FORMATS.map(t => [t.code, t.line]));
-const FORMAT_BY = Object.fromEntries(FORMATS.map(t => [t.code, t]));
+export const LINE = Object.fromEntries([...FORMATS, ...EXTRA_FORMATS].map(t => [t.code, t.line]));
+const FORMAT_BY = Object.fromEntries([...FORMATS, ...EXTRA_FORMATS].map(t => [t.code, t]));
 
 /** Small line icon for a format code, tinted with its L-line colour. Empty string if none. */
 export function formatIcon(code, cls = "ficon") {
@@ -82,7 +97,7 @@ const LINE_NAMES = {
 };
 
 /** "What the colors mean": the format bars on the list and the dots on the map. */
-export function legendHTML() {
+export function legendHTML(ma = false) {
   const byLine = new Map();
   for (const f of FORMATS) (byLine.get(f.line) || byLine.set(f.line, []).get(f.line)).push(f.label);
   const bars = [...byLine].map(([line, labels]) =>
@@ -97,7 +112,7 @@ export function legendHTML() {
     <h3>Open or closed</h3>
     <ul class="lg-list">
       <li><span class="tag tag--open lg-tag">${DOOR.O}Open</span><span>Anyone is welcome: family, friends, the curious</span></li>
-      <li><span class="tag tag--closed lg-tag">${DOOR.C}Closed</span><span>For anyone who has a desire to stop drinking</span></li>
+      <li><span class="tag tag--closed lg-tag">${DOOR.C}Closed</span><span>For anyone who has a desire to stop ${ma ? "using marijuana" : "drinking"}</span></li>
     </ul>
     <h3>Dots on the map = when the next meeting there starts</h3>
     <ul class="lg-list">

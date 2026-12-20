@@ -14,7 +14,8 @@ with a free Supabase database for the "Add a meeting" queue.
 | `data/meetings.json` | The meeting list (Meeting Guide format). Empty = the app shows demo data with a banner |
 | `data/demo-meetings.json` | Made-up meetings for testing (`scripts/make_demo.py`) |
 | `scripts/build_meetings.py` | Builds `data/meetings.json` from CASO's list (a feed URL or a saved file) |
-| `.github/workflows/update-meetings.yml` | Runs that script every night |
+| `data/ma-meetings.json`, `scripts/build_ma_meetings.py` | Marijuana Anonymous tab: MA's in-person meetings in Chicago, plus its online, phone and text-chat meetings worldwide, from marijuana-anonymous.org |
+| `.github/workflows/update-meetings.yml` | Runs both scripts every night |
 | `supabase/schema.sql` | Database tables and security rules |
 | `resources/` | 4th Step guide (HTML) and worksheet (Excel, rebuilt by `scripts/make_fourth_step.py`) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install-to-home-screen and offline support |
