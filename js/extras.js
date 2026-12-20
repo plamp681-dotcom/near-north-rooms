@@ -1,7 +1,7 @@
 // Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
-import { CONFIG, LINKS } from "./config.js?v=64";
-import { esc, toast } from "./ui.js?v=64";
-import { legendHTML } from "./types.js?v=64";
+import { CONFIG, LINKS, publicHeaders } from "./config.js?v=65";
+import { esc, toast } from "./ui.js?v=65";
+import { legendHTML } from "./types.js?v=65";
 
 // Common fellowship slogans (short, widely used phrases).
 const THOUGHTS = [
@@ -13,6 +13,73 @@ const THOUGHTS = [
   "Nothing is so bad that a drink won't make it worse.", "Attitude of gratitude.",
   "Principles before personalities.", "Pass it on.",
 ];
+
+// Comments, feedback & suggestions: sent privately to the site's admins (supabase/feedback.sql), never posted.
+const TOPICS = [["idea", "An idea"], ["problem", "Something's not working"], ["meeting", "A meeting is wrong"], ["thanks", "Just saying thanks"], ["other", "Something else"]];
+let fbTopic = "idea";
+
+function feedbackHTML() {
+  return `
+    <h3>Comments, feedback &amp; suggestions</h3>
+    <p>What would make this better? What isn't working? Your note goes <b>privately</b> to the volunteer who runs Near North Rooms. It's never posted on the site.</p>
+    <form id="fbForm" novalidate>
+      <div class="chips" role="radiogroup" aria-label="What's it about?">${TOPICS.map(([c, l]) =>
+        `<button type="button" class="chip" role="radio" data-topic="${c}" aria-checked="${fbTopic === c}" aria-pressed="${fbTopic === c}">${l}</button>`).join("")}</div>
+      <label class="field"><span>Your message <em>*</em></span><textarea id="fbMsg" maxlength="2000" required placeholder="Say as much or as little as you like."></textarea></label>
+      <label class="field"><span>Email, only if you'd like a reply</span><input type="email" id="fbEmail" maxlength="200" autocomplete="email" placeholder="Optional"></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input type="text" id="fbWebsite" tabindex="-1" autocomplete="off"></label>
+      <p class="small" id="fbErr" role="alert" style="color:var(--red-hi);font-weight:700;margin:0 0 8px"></p>
+      <button class="btn red" type="submit">Send privately</button>
+      <p class="small" style="margin-top:8px">Please don't include anyone's full name. For help right now, call ${esc(CONFIG.helpline.display)}.</p>
+    </form>`;
+}
+
+function wireFeedback(card, S) {
+  const form = card.querySelector("#fbForm");
+  if (!form) return;
+  form.addEventListener("click", e => {
+    const b = e.target.closest("[data-topic]"); if (!b) return;
+    fbTopic = b.dataset.topic;
+    form.querySelectorAll("[data-topic]").forEach(x => { const on = x === b; x.setAttribute("aria-checked", on); x.setAttribute("aria-pressed", on); });
+  });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const err = card.querySelector("#fbErr"), btn = form.querySelector("[type=submit]");
+    const message = card.querySelector("#fbMsg").value.trim(), email = card.querySelector("#fbEmail").value.trim();
+    err.textContent = "";
+    if (card.querySelector("#fbWebsite").value) return showSent(card);           // a bot filled the hidden field
+    if (message.length < 3) { err.textContent = "Write a few words first."; return; }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "That email doesn't look right. Leave it empty if you don't want a reply."; return; }
+    const recent = JSON.parse(localStorage.getItem("nnr.fbSent") || "[]").filter(t => Date.now() - t < 3600e3);
+    if (recent.length >= 5) { err.textContent = "Thanks for all the notes! Please try again in a little while."; return; }
+    if (!CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) { err.textContent = "Feedback isn't switched on yet. Please try again soon."; return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/feedback`, {
+        method: "POST",
+        headers: { ...publicHeaders(), "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ topic: fbTopic, message, contact_email: email || null, page: S.section || null }),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      recent.push(Date.now());
+      localStorage.setItem("nnr.fbSent", JSON.stringify(recent));
+      showSent(card);
+    } catch (ex) {
+      console.error(ex);
+      btn.disabled = false; btn.textContent = "Try again";
+      err.textContent = navigator.onLine ? "Couldn't send it just now. Please try again in a minute." : "You're offline. Try again when you have signal.";
+    }
+  });
+}
+
+function showSent(card) {
+  fbTopic = "idea";
+  card.innerHTML = `<h3>Thank you.</h3>
+    <p>Your note went privately to the volunteer who runs the site.</p>
+    <button class="btn ghost" id="fbAgain">Send another</button>`;
+  card.querySelector("#fbAgain").addEventListener("click", () => { card.innerHTML = feedbackHTML(); wireFeedback(card, card._S); });
+  toast("Sent privately. Thank you!");
+}
 
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
@@ -123,6 +190,8 @@ export function renderMenu(el, S) {
       <button class="btn red" data-action="add" data-close>Tell us about it</button>
     </div>
 
+    <div class="card" id="fbCard">${feedbackHTML()}</div>
+
     <div class="card">
       <h3>Privacy</h3>
       <p class="small">No accounts and no tracking of who you are. Your saved meetings and sobriety date stay on this phone and are never sent anywhere. We count visits without cookies or personal data, just to know how many people the app helps.</p>
@@ -143,6 +212,7 @@ export function renderMenu(el, S) {
     toast("Saved on this phone only");
   });
   wireSober(el, S);
+  const fb = el.querySelector("#fbCard"); fb._S = S; wireFeedback(fb, S);
   el.querySelector("#installBtn")?.addEventListener("click", async () => {
     deferredInstall.prompt();
     await deferredInstall.userChoice;

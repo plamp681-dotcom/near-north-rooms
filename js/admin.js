@@ -1,8 +1,8 @@
 // Admin: approve or reject suggestions, and manage published community meetings.
-import { CONFIG } from "./config.js?v=64";
-import { esc, toast } from "./ui.js?v=64";
-import { DAY_SHORT, DAY_NAMES, fmtTime } from "./time.js?v=64";
-import { LABEL } from "./types.js?v=64";
+import { CONFIG } from "./config.js?v=65";
+import { esc, toast } from "./ui.js?v=65";
+import { DAY_SHORT, DAY_NAMES, fmtTime } from "./time.js?v=65";
+import { LABEL } from "./types.js?v=65";
 
 const main = document.getElementById("main");
 const KEY = "nnr.admin.session";
@@ -76,11 +76,14 @@ async function renderTabs() {
       <button class="chip" data-tab="new" aria-pressed="${tab === "new"}">+ Add directly</button>
       <button class="chip" data-tab="events" aria-pressed="${tab === "events"}">Events &amp; service</button>
       <button class="chip" data-tab="sponsors" aria-pressed="${tab === "sponsors"}">Sponsorship</button>
+      <button class="chip" data-tab="feedback" aria-pressed="${tab === "feedback"}">Feedback <b id="fbCount"></b></button>
     </div><div id="list"><p class="small">Loading…</p></div>`;
   document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; renderTabs(); } });
   const list = document.getElementById("list");
   try {
+    countNewFeedback();
     if (tab === "sponsors") { await renderSponsorsAdmin(list); return; }
+    if (tab === "feedback") { await renderFeedbackAdmin(list); return; }
     if (tab === "events") {
       const rows = await api("events?select=*&order=status.desc,starts_on.asc.nullsfirst");
       list.innerHTML = rows.length ? "" : empty("No events or service opportunities yet.");
@@ -325,6 +328,57 @@ function eventEditor(r, onSave, saveLabel, onReject, rejectLabel = "Reject") {
 }
 
 // ── Sponsorship: cards to approve + private notes to pass on ─────────────
+// ── Feedback from the menu (supabase/feedback.sql) ──────────────────────
+const TOPIC = { idea: "Idea", problem: "Something's not working", meeting: "A meeting is wrong", thanks: "Thanks", other: "Something else" };
+const PAGE = { meetings: "Meetings", ma: "Marijuana Anonymous", events: "Events", service: "Service", sponsors: "Sponsors" };
+
+async function countNewFeedback() {
+  try {
+    const rows = await api("feedback?select=id&status=eq.new");
+    const b = document.getElementById("fbCount"); if (b) b.textContent = rows.length || "";
+  } catch { /* feedback.sql not run yet */ }
+}
+
+async function renderFeedbackAdmin(list) {
+  let rows;
+  try { rows = await api("feedback?select=*&order=status.desc,created_at.desc&limit=200"); }
+  catch (ex) {
+    list.innerHTML = `<p class="card">Feedback isn't set up yet. In Supabase → SQL Editor, paste all of <code>supabase/feedback.sql</code> and run it.<br><span class="small">${esc(ex.message)}</span></p>`;
+    return;
+  }
+  const fresh = rows.filter(r => r.status === "new");
+  list.innerHTML = `<p class="small">Notes people sent from the menu. Only admins can see them; nothing here is ever shown on the site.</p>`;
+  if (!rows.length) { list.insertAdjacentHTML("beforeend", empty("No feedback yet.")); return; }
+  list.insertAdjacentHTML("beforeend", `<h2 class="adm-h">New <b>${fresh.length || ""}</b></h2><div id="fbNew"></div><h2 class="adm-h">Done</h2><div id="fbDone"></div>`);
+  const nBox = list.querySelector("#fbNew"), dBox = list.querySelector("#fbDone");
+  if (!fresh.length) nBox.innerHTML = empty("All caught up.");
+  for (const r of rows) {
+    const isNew = r.status === "new";
+    const el = document.createElement("article");
+    el.className = "q";
+    el.innerHTML = `<div class="q__head"><span class="q__line" style="--lc:${isNew ? "var(--red)" : "var(--gold)"}"></span>
+        <div><div class="q__title">${esc(TOPIC[r.topic] || r.topic)}</div><div class="q__meta">${esc(when(r.created_at))}${r.page ? ` · from ${esc(PAGE[r.page] || r.page)}` : ""}</div></div>
+        <div class="q__when"><span class="tag ${isNew ? "" : "tag--open"}">${isNew ? "new" : "done"}</span></div></div>
+      <div class="q__body">
+        <p style="white-space:pre-wrap">${esc(r.message)}</p>
+        <p class="small">${r.contact_email ? `Wants a reply: <a href="mailto:${esc(r.contact_email)}?subject=${encodeURIComponent("Your note to Near North Rooms")}">${esc(r.contact_email)}</a>` : "No email left (no reply wanted)."}</p>
+        <div class="q__actions">${isNew ? `<button class="btn red" data-fb-done>Mark done</button>` : `<button class="btn ghost" data-fb-new>Mark new again</button>`}<button class="btn ghost" data-fb-del>Delete</button></div></div>`;
+    el.addEventListener("click", async e => {
+      try {
+        if (e.target.closest("[data-fb-done]") || e.target.closest("[data-fb-new]")) {
+          await api(`feedback?id=eq.${r.id}`, { method: "PATCH", body: { status: e.target.closest("[data-fb-done]") ? "done" : "new" }, prefer: "return=minimal" });
+          renderTabs();
+        } else if (e.target.closest("[data-fb-del]")) {
+          if (!confirm("Delete this note for good? This can't be undone.")) return;
+          await api(`feedback?id=eq.${r.id}`, { method: "DELETE" }); toast("Deleted"); el.remove();
+        }
+      } catch (ex) { toast(ex.message); }
+    });
+    (isNew ? nBox : dBox).append(el);
+  }
+  if (rows.length === fresh.length) dBox.innerHTML = empty("Nothing marked done yet.");
+}
+
 async function renderSponsorsAdmin(list) {
   const [cards, notes] = await Promise.all([
     api("sponsor_cards?select=*&status=neq.rejected&order=status.desc,created_at.desc"),
