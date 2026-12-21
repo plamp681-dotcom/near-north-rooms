@@ -1,7 +1,8 @@
 // Menu: helpline, thought for the day, sobriety counter, install, links, privacy.
-import { CONFIG, LINKS, publicHeaders } from "./config.js?v=65";
-import { esc, toast } from "./ui.js?v=65";
-import { legendHTML } from "./types.js?v=65";
+import { CONFIG, LINKS, publicHeaders } from "./config.js?v=66";
+import { esc, toast } from "./ui.js?v=66";
+import { legendHTML } from "./types.js?v=66";
+import { tenthStatus, owlSVG } from "./tenth.js?v=66";
 
 // Common fellowship slogans (short, widely used phrases).
 const THOUGHTS = [
@@ -138,6 +139,13 @@ export function renderMenu(el, S) {
       <p style="color:#c8d2de;margin:0">${esc(CONFIG.helpline.label)}, answered day and night.</p>
     </div>
 
+    <div class="card card--tenth">
+      ${owlSVG("breezy", "owl owl--card")}
+      <div><h3>10th Step buddy</h3>
+      <p>${esc(tenthStatus())}</p>
+      <button class="btn red" id="tenthOpen">Open</button></div>
+    </div>
+
     <div class="card">
       <h3>Thought for today</h3>
       <p class="thought">${esc(thought)}</p>
@@ -194,7 +202,7 @@ export function renderMenu(el, S) {
 
     <div class="card">
       <h3>Privacy</h3>
-      <p class="small">No accounts and no tracking of who you are. Your saved meetings and sobriety date stay on this phone and are never sent anywhere. We count visits without cookies or personal data, just to know how many people the app helps.</p>
+      <p class="small">No accounts and no tracking of who you are. Your saved meetings, sobriety date and 10th Step entries stay on this phone and are never sent anywhere. We count visits without cookies or personal data, just to know how many people the app helps.</p>
       <p class="small">Meeting data: ${S.demo ? "<b>demo data for testing</b>" : `Chicago Area Service Office list${updated ? `, updated ${esc(updated)}` : ""}`}, plus meetings added by the community. Marijuana Anonymous meetings come from MA World Services' Meeting Finder (marijuana-anonymous.org). Near North Rooms is an independent volunteer project, not affiliated with Alcoholics Anonymous World Services, CASO or Marijuana Anonymous World Services.</p>
     </div>`;
 
@@ -212,6 +220,7 @@ export function renderMenu(el, S) {
     toast("Saved on this phone only");
   });
   wireSober(el, S);
+  el.querySelector("#tenthOpen").addEventListener("click", () => window.dispatchEvent(new CustomEvent("nnr:tenth")));
   const fb = el.querySelector("#fbCard"); fb._S = S; wireFeedback(fb, S);
   el.querySelector("#installBtn")?.addEventListener("click", async () => {
     deferredInstall.prompt();

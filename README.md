@@ -17,6 +17,7 @@ with a free Supabase database for the "Add a meeting" queue.
 | `data/ma-meetings.json`, `scripts/build_ma_meetings.py` | Marijuana Anonymous tab: MA's in-person meetings in Chicago, plus its online, phone and text-chat meetings worldwide, from marijuana-anonymous.org |
 | `.github/workflows/update-meetings.yml` | Runs both scripts every night |
 | `supabase/schema.sql` | Database tables and security rules |
+| `js/tenth.js` | 10th Step buddy (Ollie the owl): nightly review, spot checks, check-ins. Everything stays on the visitor's phone |
 | `resources/` | 4th Step guide (HTML) and worksheet (Excel, rebuilt by `scripts/make_fourth_step.py`) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Install-to-home-screen and offline support |
 

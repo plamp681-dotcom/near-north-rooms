@@ -1,5 +1,5 @@
 // Time in Chicago, whatever the phone's own time zone is.
-import { CONFIG } from "./config.js?v=65";
+import { CONFIG } from "./config.js?v=66";
 
 const WEEK = 7 * 1440;
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

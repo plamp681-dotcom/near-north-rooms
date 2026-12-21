@@ -1777,3 +1777,76 @@ html.calm .onair i { opacity: 1; }
   .sections { grid-template-columns: repeat(4, 1fr) .62fr; }
   .sections button { letter-spacing: .03em; padding-left: 2px; padding-right: 2px; }
 }
+
+/* ── 10th Step buddy (js/tenth.js) ───────────────────────────── */
+.owl { width: 64px; height: 64px; flex: none; fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.owl .owl__body { fill: rgba(217, 179, 108, .08); }
+.owl .owl__eye { fill: #070c18; stroke: var(--gold-hi); }
+.owl .owl__pupil { fill: var(--gold-hi); stroke: none; }
+.owl .owl__lid, .owl .owl__brow { stroke: var(--gold-hi); stroke-width: 2.4; }
+.owl .owl__beak { fill: var(--gold); }
+.owl .owl__belly { stroke-width: 1.6; opacity: .7; }
+.owl .owl__branch { stroke: var(--gold-deep); }
+.owl .owl__pupil { animation: owlBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes owlBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+html.calm .owl .owl__pupil { animation: none; }
+.owl--card { width: 54px; height: 54px; }
+.owl--mini { width: 22px; height: 22px; stroke-width: 3; }
+.card--tenth { display: flex; gap: 14px; align-items: flex-start; border-color: var(--gold-deep); }
+.card--tenth p { color: var(--text-2); }
+
+.t-buddy { display: flex; gap: 12px; align-items: flex-end; margin: 14px 0 6px; }
+.t-say { position: relative; margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--gold-deep); border-radius: 14px 14px 14px 4px;
+  background: rgba(217, 179, 108, .08); color: var(--text); line-height: 1.4; font-size: 14.5px; }
+.t-card { margin: 12px 0; }
+.t-wxrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+.t-wxbtn { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; border: 1px solid var(--line-2); border-radius: var(--r);
+  background: transparent; color: var(--text-2); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.t-wxbtn:hover { border-color: var(--gold); color: var(--text); }
+.t-wxbtn .t-wx { width: 26px; height: 26px; }
+.t-wx { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.t-wx--storm { color: #b38bff; } .t-wx--rain { color: var(--blue); } .t-wx--cloudy { color: #9fb0c4; }
+.t-wx--breezy { color: #7fd6b0; } .t-wx--clear { color: var(--gold-hi); }
+.t-actions { display: grid; gap: 8px; margin: 14px 0; }
+.t-center { text-align: center; }
+.t-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 16px 0 6px; text-align: center; }
+.t-stats div { padding: 10px 4px; border: 1px solid var(--line); border-radius: var(--r); display: grid; }
+.t-stats b { font-size: 22px; color: var(--gold-hi); }
+.t-stats span { font-size: 11.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.t-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.t-todo { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.t-todo input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--gold); flex: none; }
+.t-todo small { display: block; color: var(--text-3); font-size: 12px; }
+
+.t-q { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.t-q__q { margin: 0 0 8px; font-weight: 650; }
+.t-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.t-choices .chip { position: relative; display: inline-flex; align-items: center; height: 34px; padding: 2px 12px 0; cursor: pointer; }
+.t-choices .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.t-choices .chip:has(input:checked) { background: var(--gold); color: #120e07; border-color: var(--gold); }
+.t-choices .chip:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.t-more { display: none; margin-top: 8px; }
+.t-q:has(input[value="yes"]:checked) .t-more, .t-more--always { display: block; }
+.t-more textarea, .t-q textarea { width: 100%; height: 70px; padding: 10px 12px; resize: vertical; background: var(--ink-2); border: 1px solid var(--line-2);
+  border-radius: var(--r); color: var(--text); font: inherit; }
+fieldset.field input[name="grateful"] { margin-bottom: 6px; }
+.t-file { position: relative; overflow: hidden; display: inline-flex; align-items: center; cursor: pointer; }
+.t-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.t-soon { list-style: none; margin: 0; padding: 0; }
+.t-soon button { width: 100%; display: grid; gap: 2px; text-align: left; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: var(--text); cursor: pointer; }
+.t-soon button span { color: var(--text-2); font-size: 13px; }
+.t-soon button:hover b { color: var(--gold-hi); }
+
+.t-h { margin: 6px 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.t-day h4 { margin: 16px 0 4px; font-size: 13px; color: var(--gold-hi); }
+.t-row { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: var(--text); cursor: pointer; }
+.t-row span { display: grid; min-width: 0; }
+.t-row small { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-row .t-wx { width: 22px; height: 22px; flex: none; }
+.t-dot { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--blue); }
+.t-today { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.t-today span { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.t-wx { display: inline-block; }

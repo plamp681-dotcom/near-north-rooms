@@ -1,22 +1,23 @@
 // Near North Rooms — main app.
-import { CONFIG } from "./config.js?v=65";
-import { loadMeetings, loadMA, groupByPlace, isNew, tzCity } from "./data.js?v=65";
+import { CONFIG } from "./config.js?v=66";
+import { loadMeetings, loadMA, groupByPlace, isNew, tzCity } from "./data.js?v=66";
 import {
   chicagoNow, occurrence, toMin, fmtTime, fmtHourShort, dayLabel, DAY_NAMES, DAY_SHORT,
   dateAhead, isoDate, daysUntilDate, skyColors,
-} from "./time.js?v=65";
-import { FORMATS, GROUPS, LANGUAGES, ACCESS, EXTRA_FORMATS, EXTRA_GROUPS, EXTRA_LANGUAGES, EXTRA_ACCESS, LABEL, OPENNESS_HELP, OPENNESS_HELP_MA, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=65";
-import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=65";
-import { renderMenu } from "./extras.js?v=65";
-import { openSuggest } from "./suggest.js?v=65";
-import { addToCalendarLinks } from "./calendar.js?v=65";
-import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=65";
-import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=65";
-import { openSuggestEvent } from "./suggest-event.js?v=65";
-import { startWeather } from "./weather.js?v=65";
-import { startQuotes } from "./quotes.js?v=65";
-import { addBasemap } from "./basemap.js?v=65";
-import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=65";
+} from "./time.js?v=66";
+import { FORMATS, GROUPS, LANGUAGES, ACCESS, EXTRA_FORMATS, EXTRA_GROUPS, EXTRA_LANGUAGES, EXTRA_ACCESS, LABEL, OPENNESS_HELP, OPENNESS_HELP_MA, primaryLine, legendHTML, DOOR, formatIcon } from "./types.js?v=66";
+import { openPanel, closePanel, toast, esc, wireCloseButtons } from "./ui.js?v=66";
+import { renderMenu } from "./extras.js?v=66";
+import { openSuggest } from "./suggest.js?v=66";
+import { addToCalendarLinks } from "./calendar.js?v=66";
+import { makeSkyline, makeTrain, floatingStars, addLakeWaves, livingSky, makePlanes, addLakeGlow, addLandmarks, addNeighborhoods, addTraffic, addLakeSparkles } from "./scenery.js?v=66";
+import { loadEvents, itemsFor, listHTML, renderPins, clearPins, detailHTML, calendarLinks, SECTIONS } from "./events.js?v=66";
+import { openSuggestEvent } from "./suggest-event.js?v=66";
+import { startWeather } from "./weather.js?v=66";
+import { startQuotes } from "./quotes.js?v=66";
+import { addBasemap } from "./basemap.js?v=66";
+import { loadCards, cardsHTML, openCardForm, openReachOut, setCardRole, SPONSOR_SECTION } from "./sponsors.js?v=66";
+import { openTenth } from "./tenth.js?v=66";
 
 const $ = s => document.querySelector(s);
 const reduceMotion = document.documentElement.classList.contains("calm");   // see the script in index.html
@@ -1081,10 +1082,30 @@ async function boot() {
 }
 
 window.addEventListener("nnr:data-changed", () => refresh());
+
+// ── 10th Step buddy ──────────────────────────────────────────────────────
+// It can suggest meetings starting soon (from whichever list is on screen) and open one.
+const buddyCtx = {
+  soon() {
+    const list = meetingish() ? S.all : S.aaData.all, now = chicagoNow();
+    return list.map(m => ({ m, o: occurrence(m, now) }))
+      .filter(({ o }) => o.live ? (o.dur - o.endsIn) <= 10 : o.until <= 180)
+      .sort((a, b) => a.o.until - b.o.until).slice(0, 5)
+      .map(({ m, o }) => ({ id: m.id, name: m.name, when: o.live ? "Just started" : fmtIn(o.until).replace(/^./, c => c.toUpperCase()),
+        where: m.attendance === "online" ? (m.ma ? `${joinText(m) || "Online"} meeting` : "Online") : m.location || m.address }));
+  },
+  open(id) {
+    const ma = id.startsWith("ma:");
+    if (ma && !isMA()) setSection("ma"); else if (!ma && S.section !== "meetings") setSection("meetings");
+    openMeeting(id);
+  },
+};
+window.addEventListener("nnr:tenth", () => openTenth(buddyCtx, $("#menuBtn")));
 let hashDone = false;
 function openFromHash() {
   if (hashDone) return;
   const m = location.hash.match(/^#m=(.+)$/), ev = location.hash.match(/^#e=(.+)$/);
+  if (location.hash === "#tenth") { hashDone = true; history.replaceState(null, "", location.pathname + location.search); openTenth(buddyCtx); return; }
   if (m && decodeURIComponent(m[1]).startsWith("ma:")) { hashDone = true; S.maReady?.then(() => openMeeting(decodeURIComponent(m[1]), { fromHash: true })); }
   else if (m) { hashDone = true; openMeeting(decodeURIComponent(m[1]), { fromHash: true }); }
   else if (ev) {
